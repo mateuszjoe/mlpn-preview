@@ -13,13 +13,22 @@ oraz repozytorium **mateuszjoe/mlpn-website** pozostają niezależne.
 - Widok mobilny, nawigację i hiperłącza.
 - Szczegóły ostatnich i nadchodzących meczów w oknie na profilu drużyny.
 - Wyszukiwanie zawodników i drużyn zgłoszonych do aktualnego sezonu.
-- Wybór swojej drużyny i pasek najbliższego meczu po zalogowaniu.
+- Edycję nazwy, zdjęcia i swojej drużyny w oknie konta oraz pasek najbliższego meczu.
 
 Dane ligi są odczytywane publicznie. Podgląd nie pozwala zapisać zmian do tabel ligi,
 wysłać formularza lub zmienić wyników. Logowanie Google/Facebook może używać
 istniejących kont MLPN, ale sesja ma oddzielny klucz `mlpn-preview:member-auth`,
 nie udostępnia panelu administracyjnego i nie trafia do klienta odczytującego dane ligi.
-Wybór drużyny zapisuje jedynie preferencję `mlpn_preview_team_id` na własnym koncie.
+Profil zapisuje wyłącznie własne preferencje `mlpn_preview_team_id`,
+`mlpn_preview_display_name`, `mlpn_preview_avatar_source` i `mlpn_preview_avatar_path`.
+Oryginalne dane Google/Facebook oraz role kont pozostają bez zmian.
+Zdjęcie z pliku jest kadrowane do kwadratu i zmniejszane do maksymalnie 256×256 px
+oraz 64 KiB przed wysłaniem. Osobny bucket `mlpn-preview-avatars` przyjmuje tylko
+WebP/JPEG do 64 KiB; reguły Storage pozwalają użytkownikowi dodawać i usuwać tylko
+pliki w jego katalogu UUID. Nowy plik ma unikalny adres, a poprzedni jest usuwany
+dopiero po zapisaniu nowej preferencji. Klient konta blokuje dostęp do innych bucketów
+oraz API danych ligi. Bucket utworzono migracją `add_isolated_mlpn_preview_avatars`;
+publikacja frontendu nie wykonuje migracji.
 Rankingi gier są testowe i nie stanowią wspólnej rywalizacji między przeglądarkami.
 
 ## Symulacja sezonu

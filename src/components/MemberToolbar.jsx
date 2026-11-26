@@ -50,17 +50,16 @@ export default function MemberToolbar({ activeSeason, viewedSeason, fixtures, da
 
   return <div className={`mlpn-member-toolbar${darkMode ? ' is-dark' : ''}`}>
     <div className="mlpn-member-toolbar-team">
-      {member.user ? <>
+      {member.user && member.teamId ? <>
         <MyTeamBar teams={activeDirectory?.teams || []} fixtures={activeFixtures || []} season={activeSeason}
-          teamId={member.teamId} darkMode={darkMode} saving={member.saving}
-          loading={!loadError && (!activeDirectory || !activeFixtures)} error={loadError || member.saveError}
-          onTeamChange={id => { if (id === null || activeDirectory?.teams.some(team => team.id === id)) member.saveTeam(id); }}
+          teamId={member.teamId} darkMode={darkMode}
+          loading={!loadError && (!activeDirectory || !activeFixtures)} error={loadError}
           onOpenTeam={onOpenTeam} onOpenMatch={onOpenMatch} />
         {loadError && <button type="button" className="mlpn-member-toolbar-retry" onClick={() => setRetry(value => value + 1)}>Spróbuj ponownie</button>}
       </> : <button type="button" className="mlpn-member-toolbar-choose" onClick={onOpenAccount}>
-        <Shield size={16} aria-hidden="true" /> Twoja drużyna
+        <Shield size={16} aria-hidden="true" />{member.user ? 'Wybierz swoją drużynę' : 'Twoja drużyna'}
       </button>}
     </div>
-    <ActiveSeasonSearch activeSeason={activeSeason} darkMode={darkMode} onSelect={onSearchSelect} variant="surface" />
+    <ActiveSeasonSearch activeSeason={activeSeason} darkMode={darkMode} onSelect={onSearchSelect} variant="surface" compactOnMobile />
   </div>;
 }

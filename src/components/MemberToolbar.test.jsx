@@ -57,7 +57,8 @@ test('current-season page reuses its fixtures and always searches the actual sea
   expect(fetchAllMatches).not.toHaveBeenCalled();
   expect(host.querySelector('.mlpn-my-team__match').textContent).toContain('Rebelianci');
   expect(host.textContent).toContain('05.12 · 19:30');
-  expect(lastProps(ActiveSeasonSearch)).toMatchObject({ activeSeason: 2026, variant: 'surface' });
+  expect(lastProps(ActiveSeasonSearch)).toMatchObject({ activeSeason: 2026, variant: 'surface', compactOnMobile: true });
+  expect(host.querySelector('.mlpn-my-team button')).toBeNull();
 });
 
 test('an archived page fetches current fixtures and never uses its old-season schedule', async () => {
@@ -116,21 +117,34 @@ test('a failed fixture read offers retry instead of claiming that no match is pl
 test('a failed team-directory read does not masquerade as no registered teams', async () => {
   fetchActiveSeasonDirectory.mockRejectedValueOnce(new Error('offline'));
   await render();
-  await click(host.querySelector('.mlpn-my-team__choose'));
   expect(host.textContent).toContain('Nie udało się pobrać drużyn.');
   expect(host.textContent).not.toContain('Brak drużyn w aktualnym sezonie.');
   await click(host.querySelector('.mlpn-member-toolbar-retry'));
-  await click(host.querySelector('.mlpn-my-team__choose'));
   expect(lastProps(MyTeamBar).teams).toEqual(teams);
 });
 
-test('successful empty fixtures are a true no-upcoming state and only active-directory IDs can be saved', async () => {
+test('successful empty fixtures are a true no-upcoming state with no editing action', async () => {
   await render({ fixtures: [] });
   expect(host.textContent).toContain('Kolejny mecz nie jest jeszcze zaplanowany.');
-  const choose = lastProps(MyTeamBar).onTeamChange;
-  await act(async () => { choose('unknown'); choose('retired'); choose('team-b'); choose(null); });
-  expect(member.saveTeam.mock.calls).toEqual([['team-b'], [null]]);
+  expect(lastProps(MyTeamBar).onTeamChange).toBeUndefined();
+  expect(host.querySelector('.mlpn-my-team button')).toBeNull();
   expect(host.querySelector('.mlpn-member-toolbar-retry')).toBeNull();
+});
+
+test('a member without a favourite team opens account settings rather than a second picker', async () => {
+  member = { ...member, teamId: null };
+  await render();
+  expect(host.querySelector('.mlpn-my-team')).toBeNull();
+  expect(host.querySelector('.mlpn-member-toolbar-choose').textContent).toBe('Wybierz swoją drużynę');
+  await click(host.querySelector('.mlpn-member-toolbar-choose'));
+  expect(props.onOpenAccount).toHaveBeenCalledTimes(1);
+});
+
+test('profile-save errors stay in account settings instead of appearing beside the next match', async () => {
+  member = { ...member, saveError: 'Nie udało się zapisać profilu.' };
+  await render();
+  expect(host.textContent).not.toContain(member.saveError);
+  expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
 test('archive fixtures refresh when visible, pause while hidden, and stop after logout', async () => {

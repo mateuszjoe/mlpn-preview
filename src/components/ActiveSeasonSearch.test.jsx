@@ -79,3 +79,41 @@ test('failed loading has a working retry rather than a false empty result', asyn
   await act(async () => jest.advanceTimersByTime(200));
   expect(host.querySelectorAll('a')).toHaveLength(2);
 });
+
+test('the compact search focuses its field and closes with Escape, the close button or an outside tap', async () => {
+  await render({ compactOnMobile: true, variant: 'surface' });
+  const toggle = host.querySelector('.mlpn-active-search__toggle');
+  const search = host.querySelector('.mlpn-active-search');
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  await act(async () => Simulate.click(toggle));
+  expect(document.activeElement).toBe(input());
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  expect(search.classList.contains('is-mobile-open')).toBe(true);
+  await type('lukasz');
+  expect(host.querySelector('a').textContent).toContain('Łukasz Żółć');
+  await act(async () => Simulate.keyDown(input(), { key: 'Escape' }));
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(toggle);
+  expect(host.querySelector('.mlpn-active-search__panel')).toBeNull();
+  await act(async () => Simulate.click(toggle));
+  expect(input().value).toBe('lukasz');
+  await act(async () => Simulate.click(host.querySelector('.mlpn-active-search__close')));
+  expect(search.classList.contains('is-mobile-open')).toBe(false);
+  expect(document.activeElement).toBe(toggle);
+  await act(async () => Simulate.click(toggle));
+  await act(async () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(host.querySelector('.mlpn-active-search__panel')).toBeNull();
+});
+
+test('choosing a compact search result returns to the magnifier and clears the query', async () => {
+  await render({ compactOnMobile: true });
+  const toggle = host.querySelector('.mlpn-active-search__toggle');
+  await act(async () => Simulate.click(toggle));
+  await type('biali');
+  await act(async () => Simulate.click(host.querySelector('a'), { button: 0 }));
+  expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 't', type: 'team' }));
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(input().value).toBe('');
+  expect(document.activeElement).toBe(toggle);
+});

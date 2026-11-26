@@ -46,7 +46,7 @@ test('member client has an isolated storage namespace, PKCE and no automatic URL
   expect(MEMBER_AUTH_STORAGE_KEY).not.toBe('mlpn-auth');
 });
 
-test('member fetch sends credentials only to its Auth API and never follows redirects or browser cookies', async () => {
+test('member fetch isolates Auth calls and never follows redirects or browser cookies', async () => {
   const network = jest.fn(async () => ({ ok: true }));
   const guarded = createMemberFetch(memberOrigin, network);
   const headers = { Authorization: 'Bearer member-token' };
@@ -56,6 +56,24 @@ test('member fetch sends credentials only to its Auth API and never follows redi
   for (const url of [`${leagueOrigin}/auth/v1/user`, `${leagueOrigin}/rest/v1/profiles`, `${memberOrigin}/rest/v1/profiles`, `${memberOrigin}/functions/v1/admin`, 'https://evil.example/auth/v1/user']) {
     await expect(guarded(url, { headers })).rejects.toThrow();
   }
+  expect(network).not.toHaveBeenCalled();
+});
+
+test('member storage is confined to new preview avatars and cannot read or mutate other buckets', async () => {
+  const network = jest.fn(async () => ({ ok: true }));
+  const guarded = createMemberFetch(memberOrigin, network);
+  const bucket = '/storage/v1/object/mlpn-preview-avatars';
+  const path = 'c942df9f-efc3-4131-bc97-f73acd579d23/avatar-18b57b84-124d-4fc1-b396-82bf7291dd2c.webp';
+  await guarded(`${memberOrigin}${bucket}/${path}`, { method: 'POST' });
+  await guarded(`${memberOrigin}${bucket}`, { method: 'DELETE', body: JSON.stringify({ prefixes: [path] }) });
+  await guarded(`${memberOrigin}/storage/v1/object/public/mlpn-preview-avatars/${path}`);
+  expect(network).toHaveBeenCalledTimes(3); network.mockClear();
+  for (const [url, method] of [
+    [`${bucket}/${path}`, 'PUT'], ['/storage/v1/object/typer-avatars/' + path, 'POST'],
+    [`${bucket}-other/${path}`, 'POST'], [`${bucket}/../teams/${path}`, 'POST'],
+    [`${bucket}/user/file.svg`, 'POST'], [`${bucket}/%2e%2e%2f${path}`, 'POST'],
+    ['/storage/v1/object/list/mlpn-preview-avatars', 'POST'], ['/storage/v1/bucket/mlpn-preview-avatars', 'DELETE'],
+  ]) await expect(guarded(`${memberOrigin}${url}`, { method })).rejects.toThrow();
   expect(network).not.toHaveBeenCalled();
 });
 

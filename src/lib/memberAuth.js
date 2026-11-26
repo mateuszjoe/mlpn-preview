@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getAppBasePath, withAppBasePath } from './appPaths';
 
 export const MEMBER_AUTH_STORAGE_KEY = 'mlpn-preview:member-auth';
+export const MEMBER_AVATAR_BUCKET = 'mlpn-preview-avatars';
 const RETURN_KEY = 'mlpn-preview:member-return';
 
 export function getMemberConfig(env = process.env) {
@@ -20,7 +21,14 @@ export function getMemberConfig(env = process.env) {
 export function createMemberFetch(origin, fetcher = (...args) => fetch(...args)) {
   return async (input, init = {}) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
-    if (url.origin !== origin || url.username || url.password || !url.pathname.startsWith('/auth/v1/')) {
+    const method = String(init.method || input?.method || 'GET').toUpperCase();
+    const avatarBase = `/storage/v1/object/${MEMBER_AVATAR_BUCKET}`;
+    const publicAvatarBase = `/storage/v1/object/public/${MEMBER_AVATAR_BUCKET}/`;
+    const avatarPath = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/avatar-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:webp|jpg)$/i;
+    const avatarRequest = (url.pathname.startsWith(`${avatarBase}/`) && method === 'POST' && avatarPath.test(url.pathname.slice(avatarBase.length + 1)))
+      || (url.pathname === avatarBase && method === 'DELETE')
+      || (url.pathname.startsWith(publicAvatarBase) && ['GET', 'HEAD'].includes(method) && avatarPath.test(url.pathname.slice(publicAvatarBase.length)));
+    if (url.origin !== origin || url.username || url.password || (!url.pathname.startsWith('/auth/v1/') && !avatarRequest)) {
       throw new Error('Niedozwolony adres logowania.');
     }
     const controller = new AbortController();

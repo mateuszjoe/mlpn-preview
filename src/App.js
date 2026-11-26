@@ -6244,7 +6244,7 @@ export default function App() {
             ))}
           </div>
 
-          {isReviewPreview && <MemberAccount darkMode={darkMode} open={memberAccountOpen}
+          {isReviewPreview && <MemberAccount darkMode={darkMode} open={memberAccountOpen} activeSeason={defaultSeason}
             onOpen={openMemberAccount} onClose={() => setMemberAccountOpen(false)} />}
 
           {/* Dark mode toggle */}
@@ -6468,9 +6468,6 @@ export default function App() {
 
         {/* CONTENT */}
         <main className="flex-1 w-full min-w-0 max-w-full overflow-x-hidden p-3 sm:p-4 md:p-6 md:ml-56 md:max-w-[1600px] mx-auto">
-          {IS_SIMULATION && <div className={classNames("mb-3 text-xs font-semibold", darkMode ? "text-amber-200" : "text-amber-800")}>
-            Symulacja · {new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Warsaw' }).format(simulationNow())}
-          </div>}
           {isReviewPreview && <MemberToolbar activeSeason={defaultSeason} viewedSeason={loadedSeason}
             fixtures={fixtures} darkMode={darkMode} onOpenAccount={openMemberAccount}
             onSearchSelect={result => {

@@ -12,12 +12,14 @@ export function activeSearchResultHref(item) {
   return withAppBasePath(`/${item.type === 'player' ? 'zawodnik' : 'druzyna'}/${encodeURIComponent(item.type === 'player' ? item.id : item.name)}?sezon=${item.season}`);
 }
 
-export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onSelect, className = '', variant = 'header' }) {
+export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onSelect, className = '', variant = 'header', compactOnMobile = false }) {
   const listId = useId();
   const container = useRef(null);
   const input = useRef(null);
+  const trigger = useRef(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [directory, setDirectory] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -27,6 +29,9 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
   const year = Number(activeSeason);
   const hasQuery = query.trim().length >= 2;
 
+  useEffect(() => {
+    if (mobileOpen) input.current?.focus({ preventScroll: true });
+  }, [mobileOpen]);
   useEffect(() => { setDirectory(null); setActiveIndex(-1); setError(false); }, [year]);
   useEffect(() => {
     if (!open || !hasQuery || !year || directory?.season === year) return undefined;
@@ -41,11 +46,13 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
     return () => { cancelled = true; clearTimeout(timer); };
   }, [year, directory, open, hasQuery, retry]);
   useEffect(() => {
-    if (!open) return undefined;
-    const outside = event => { if (!container.current?.contains(event.target)) setOpen(false); };
+    if (!open && !mobileOpen) return undefined;
+    const outside = event => {
+      if (!container.current?.contains(event.target)) { setOpen(false); setMobileOpen(false); setActiveIndex(-1); }
+    };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
+  }, [open, mobileOpen]);
   const matches = useMemo(() => searchActiveSeasonDirectory(directory?.season === year ? directory : null, query), [directory, year, query]);
   const visible = matches.slice(0, limit);
   const expanded = open && hasQuery;
@@ -54,15 +61,17 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
     if (activeIndex >= 0 && expanded) document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView?.({ block: 'nearest' });
   }, [activeIndex, expanded, listId]);
 
-  const close = () => { setOpen(false); setActiveIndex(-1); };
+  const close = (restoreFocus = false) => {
+    if (restoreFocus) (mobileOpen ? trigger : input).current?.focus({ preventScroll: true });
+    setOpen(false); setMobileOpen(false); setActiveIndex(-1);
+  };
   const select = (event, item) => {
     if (!ordinaryClick(event)) return;
     if (onSelect) { event.preventDefault(); onSelect({ ...item, href: activeSearchResultHref(item) }); }
-    setQuery(''); close();
+    setQuery(''); close(mobileOpen);
   };
   const onKeyDown = event => {
     if (event.nativeEvent?.isComposing) return;
-    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault(); setOpen(true);
       if (visible.length) setActiveIndex(index => event.key === 'ArrowDown'
@@ -73,11 +82,15 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
     }
   };
 
-  return <div ref={container} className={`mlpn-active-search${darkMode ? ' is-dark' : ''}${variant === 'surface' ? ' is-surface' : ''} ${className}`}
+  return <div ref={container} className={`mlpn-active-search${darkMode ? ' is-dark' : ''}${variant === 'surface' ? ' is-surface' : ''}${compactOnMobile ? ' is-mobile-compact' : ''}${mobileOpen ? ' is-mobile-open' : ''} ${className}`}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
     onKeyDown={event => {
-      if (event.key === 'Escape') { event.preventDefault(); input.current?.focus(); close(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); }
     }}>
+    {compactOnMobile && <button ref={trigger} type="button" className="mlpn-active-search__toggle"
+      aria-label="Szukaj zawodnika lub drużyny" aria-expanded={mobileOpen} aria-controls={`${listId}-content`}
+      onClick={() => { setMobileOpen(true); setOpen(true); }}><Search size={19} aria-hidden="true" /></button>}
+    <div id={`${listId}-content`} className="mlpn-active-search__content">
     <div className="mlpn-active-search__field">
       <Search size={17} aria-hidden="true" />
       <input ref={input} type="search" role="combobox" autoComplete="off" spellCheck={false}
@@ -88,7 +101,9 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
         onChange={event => { setQuery(event.target.value); setOpen(true); setActiveIndex(-1); setLimit(PAGE_SIZE); }}
         onFocus={() => setOpen(true)} onKeyDown={onKeyDown} />
       {query && <button type="button" className="mlpn-active-search__clear" aria-label="Wyczyść wyszukiwanie"
-        onClick={() => { setQuery(''); close(); input.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}
+        onClick={() => { setQuery(''); setOpen(false); setActiveIndex(-1); input.current?.focus(); }}><X size={15} aria-hidden="true" /></button>}
+      {compactOnMobile && <button type="button" className="mlpn-active-search__close" aria-label="Zamknij wyszukiwanie"
+        onClick={() => close(true)}><X size={19} aria-hidden="true" /></button>}
     </div>
     {expanded && <div className="mlpn-active-search__panel">
       <div className="mlpn-active-search__heading">{year ? `Sezon ${year}` : 'Aktualny sezon'}<span aria-live="polite">{matches.length ? `${matches.length} wyników` : ''}</span></div>
@@ -111,5 +126,6 @@ export default function ActiveSeasonSearch({ activeSeason, darkMode = false, onS
       {!loading && matches.length > limit && <button type="button" className="mlpn-active-search__more"
         onClick={() => setLimit(value => value + PAGE_SIZE)}>Pokaż kolejne wyniki</button>}
     </div>}
+    </div>
   </div>;
 }
