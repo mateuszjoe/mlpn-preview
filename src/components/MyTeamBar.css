@@ -9,7 +9,7 @@
 .mlpn-my-team__muted { color: var(--my-team-muted); }
 .mlpn-my-team .mlpn-my-team__match { display: flex; align-items: baseline; flex-wrap: wrap; min-width: 0; gap: 2px 8px; color: var(--my-team-text); text-decoration: none; }
 .mlpn-my-team__opponent { font-weight: 600; overflow-wrap: anywhere; }
-.mlpn-my-team__when { white-space: nowrap; color: var(--my-team-muted); font-variant-numeric: tabular-nums; }
+.mlpn-my-team__when { max-width: 100%; color: var(--my-team-muted); font-variant-numeric: tabular-nums; }
 .mlpn-my-team__live { font-size: 10px; font-weight: 800; color: #c12b48; }
 .mlpn-my-team.is-dark .mlpn-my-team__live { color: #ff9cb0; }
 .mlpn-my-team .mlpn-my-team__choose { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 2px 5px; color: var(--my-team-text); background: transparent; border: 0; border-radius: 5px; font-size: 12px; font-weight: 600; }

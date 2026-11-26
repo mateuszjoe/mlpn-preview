@@ -32,8 +32,10 @@ test('hidden schedule dates can order upcoming fixtures but are never displayed'
   const hidden = match('hidden', { date: null, time: '', scheduleDate: '2026-11-27', scheduleTime: '20:15', scheduleHidden: true });
   expect(nextTeamMatch([match('next'), hidden], team, 2026, now).id).toBe('hidden');
   expect(teamMatchWhen(hidden, now)).toBe('Termin wkrótce');
-  expect(teamMatchWhen(match('next'), now)).toBe('28.11 · 18:30');
-  expect(teamMatchWhen(match('next-year', { date: '2027-01-05', time: '' }), now)).toBe('05.01.2027 · godzina wkrótce');
+  expect(teamMatchWhen(match('next'), now)).toBe('SOB, 28.11 · 18:30');
+  expect(teamMatchWhen(match('sunday', { date: '2026-10-04', time: '13:40' }), now)).toBe('NIE, 04.10 · 13:40');
+  expect(teamMatchWhen(match('wednesday', { date: '2026-10-07' }), now)).toBe('ŚRO, 07.10 · 18:30');
+  expect(teamMatchWhen(match('next-year', { date: '2027-01-05', time: '' }), now)).toBe('WT, 05.01.2027 · godzina wkrótce');
 });
 
 test('unknown dates follow known dates, and no team or no eligible games gives no match', () => {

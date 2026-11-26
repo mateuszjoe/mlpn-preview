@@ -53,5 +53,6 @@ export function teamMatchWhen(fixture, now = simulationNow()) {
   const [year, month, day] = String(fixture.date).split('-');
   const currentYear = warsawClock(now).date.slice(0, 4);
   const date = `${day}.${month}${year !== currentYear ? `.${year}` : ''}`;
-  return `${date} · ${fixture.time ? fixture.time.slice(0, 5) : 'godzina wkrótce'}`;
+  const weekday = ['NIE', 'PON', 'WT', 'ŚRO', 'CZW', 'PIĄ', 'SOB'][new Date(`${year}-${month}-${day}T12:00:00Z`).getUTCDay()];
+  return `${weekday ? `${weekday}, ` : ''}${date} · ${fixture.time ? fixture.time.slice(0, 5) : 'godzina wkrótce'}`;
 }
