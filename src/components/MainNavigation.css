@@ -172,3 +172,83 @@
   font-weight: 600;
   font-size: 13px;
 }
+
+/* Public preview navigation: matte surfaces and one clear current section. */
+.mlpn-remaster .mlpn-main-navigation__link,
+.mlpn-remaster .mlpn-main-navigation__league,
+.mlpn-remaster .mlpn-mobile-navigation__link,
+.mlpn-remaster .mlpn-mobile-navigation__toggle {
+  border-radius: 9px;
+  border-color: transparent;
+  background: transparent;
+  color: #e6eef2;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.mlpn-remaster .mlpn-main-navigation__link:hover,
+.mlpn-remaster .mlpn-main-navigation__league:hover,
+.mlpn-remaster .mlpn-mobile-navigation__link:hover,
+.mlpn-remaster .mlpn-mobile-navigation__toggle:hover {
+  border-color: #ffffff24;
+  background: #ffffff0d;
+  color: #fff;
+}
+
+.mlpn-remaster .mlpn-main-navigation .is-active,
+.mlpn-remaster .mlpn-mobile-navigation .is-active {
+  border-color: #efc879;
+  background: #efc879;
+  color: #102b3a;
+}
+
+.mlpn-remaster .mlpn-main-navigation .is-active:hover,
+.mlpn-remaster .mlpn-mobile-navigation .is-active:hover {
+  border-color: #f6d58f;
+  background: #f6d58f;
+  color: #102b3a;
+}
+
+.mlpn-remaster .mlpn-main-navigation a:focus-visible,
+.mlpn-remaster .mlpn-main-navigation button:focus-visible,
+.mlpn-remaster .mlpn-mobile-navigation a:focus-visible,
+.mlpn-remaster .mlpn-mobile-navigation button:focus-visible {
+  outline: 2px solid #f6d58f;
+  outline-offset: 3px;
+}
+
+.mlpn-remaster .mlpn-main-navigation .mlpn-main-navigation__dropdown {
+  border-color: #3e5b68;
+  border-radius: 10px;
+  background: #102b3a;
+  box-shadow: 0 12px 28px #06172233;
+}
+
+.mlpn-remaster .mlpn-main-navigation .is-disabled,
+.mlpn-remaster .mlpn-mobile-navigation .is-disabled {
+  border-color: transparent;
+  background: transparent;
+  color: #96abb6;
+}
+
+.mlpn-remaster .mlpn-mobile-menu-panel {
+  border-color: #3e5b68;
+  border-radius: 16px;
+  background: #102b3a;
+  box-shadow: 0 16px 48px #04121f4d;
+}
+
+.mlpn-remaster .mlpn-mobile-navigation__item--top + .mlpn-mobile-navigation__item--top {
+  border-top-color: #ffffff1a;
+}
+
+.mlpn-remaster .mlpn-mobile-navigation .mlpn-mobile-navigation__children {
+  border-left-color: #efc87966;
+}
+
+.mlpn-remaster .mlpn-mobile-navigation__toggle[aria-expanded="true"],
+.mlpn-remaster .mlpn-mobile-navigation__group:not(.is-active)[aria-expanded="true"] {
+  border-color: #5b818b;
+  background: #214754;
+  color: #e4f3f3;
+}

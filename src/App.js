@@ -6143,7 +6143,7 @@ export default function App() {
       translate="no"
       className={classNames(
         "min-h-screen flex flex-col mlpn-shell notranslate",
-        activeContext !== "admin" && "mlpn-shell--sidebar",
+        activeContext !== "admin" && "mlpn-shell--sidebar mlpn-remaster",
         darkMode
           ? "mlpn-dark bg-[#0a0e1a] text-white"
           : "mlpn-light bg-gray-50 text-gray-900"
@@ -6185,7 +6185,7 @@ export default function App() {
         {/* Logo MLPN */}
         <button
           onClick={handleTopbarLogoClick}
-          className="flex items-center gap-2 md:gap-3 group"
+          className="mlpn-brand flex items-center gap-2 md:gap-3 group"
           aria-label="MLPN - przejdź do strony głównej"
         >
           <img
@@ -6195,13 +6195,13 @@ export default function App() {
           />
           <div className="text-left">
             <div className={classNames(
-              "text-sm md:text-base font-bold leading-tight group-hover:underline",
+              "mlpn-brand__name text-sm md:text-base font-bold leading-tight group-hover:underline",
               darkMode ? "text-white" : "text-white"
             )}>
               MLPN
             </div>
             <div className={classNames(
-              "text-[9px] md:text-[10px]",
+              "mlpn-brand__city text-[9px] md:text-[10px]",
               darkMode ? "text-gray-400" : "text-white/70"
             )}>
               SULEJÓWEK
@@ -6478,7 +6478,7 @@ export default function App() {
               </a>
               <div className="flex justify-center">
                 <img
-                  src={darkMode ? `${PU}/logo2big.webp` : `${PU}/logo1big.webp`}
+                  src={`${PU}/logo2big.webp`}
                   alt="MLPN"
                   className="mlpn-sidebar-league w-40 h-auto object-contain opacity-80"
                 />
@@ -12462,7 +12462,7 @@ function HomeDashboardSeasonPulseCard({
   goToLeague,
 }) {
   return (
-    <Card darkMode={darkMode} className="p-0 overflow-hidden">
+    <Card darkMode={darkMode} className="mlpn-home-pulse p-0 overflow-hidden">
       <div
         className={classNames(
           "px-4 pt-4 pb-2 border-b",
@@ -12486,7 +12486,7 @@ function HomeDashboardSeasonPulseCard({
             <div
               key={`pulse-${item.label}`}
               className={classNames(
-                "rounded-2xl border p-3",
+                "mlpn-home-pulse__stat rounded-2xl border p-3",
                 darkMode
                   ? "bg-black/10 border-white/10"
                   : "bg-gray-50 border-gray-200"
@@ -12817,7 +12817,7 @@ function HomeDashboardNewsCard({ darkMode, latestNews = [], openHomeTab, openMat
   const previewNews = latestNews.slice(0, HOME_NEWS_PREVIEW_LIMIT);
 
   return (
-    <Card darkMode={darkMode}>
+    <Card darkMode={darkMode} className="mlpn-home-news">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div>
           <div className="text-xl font-extrabold">Aktualności MLPN</div>
@@ -12860,7 +12860,7 @@ function HomeDashboardNewsCard({ darkMode, latestNews = [], openHomeTab, openMat
             <div
               key={n.id}
               className={classNames(
-                "rounded-xl border p-3",
+                "mlpn-home-news__item rounded-xl border p-3",
                 darkMode
                   ? "border-white/10 bg-black/10"
                   : "border-gray-200 bg-white"
