@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "rounds": [
+    {
+      "id": "preview-2026-round-1",
+      "season": 2026,
+      "number": 1,
+      "stage": "spring",
+      "matchIds": [
+        "a85cbbc9-d581-446d-acc2-b028921e7a07",
+        "585c8110-a38f-4677-a2df-e8c8eace45a5",
+        "673f5073-af7c-424f-8707-c8244b847342",
+        "1f4df952-af5d-45a9-830c-b4911e96768f",
+        "9aa0b395-3f46-4ccc-a767-aa839f279636"
+      ],
+      "hitMatchId": "9aa0b395-3f46-4ccc-a767-aa839f279636",
+      "published": true,
+      "revision": 1
+    }
+  ]
+}

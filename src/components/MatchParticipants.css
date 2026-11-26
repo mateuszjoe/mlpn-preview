@@ -1,0 +1,45 @@
+.match-participants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.match-participants__team { min-width: 0; }
+.match-participants__heading { margin: 0 0 8px; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.match-participants__list { list-style: none; margin: 0; padding: 0; }
+.match-participants__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+.match-participants__name {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+  color: inherit;
+}
+a.match-participants__name:hover { text-decoration: underline; }
+a.match-participants__name:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.match-participants__short-name { display: none; }
+.match-participants__events { display: flex; flex-wrap: wrap; gap: 4px 6px; max-width: 100%; font-size: 14px; }
+.match-participants__event { white-space: nowrap; }
+.match-participants__empty { font-size: 12px; color: #4b5563; }
+.match-participants--dark .match-participants__row { border-color: #ffffff1a; background: #0000001a; }
+.match-participants--dark .match-participants__empty { color: #9ca3af; }
+@media (max-width: 639px) {
+  .match-participants__row { flex-wrap: nowrap; padding: 2px 0; gap: 4px; border-width: 0 0 1px; border-radius: 0; background: transparent; }
+  .match-participants__name { flex-basis: 0; font-size: 12px; min-height: 44px; line-height: 44px; }
+  .match-participants__events { flex-shrink: 0; max-width: 50%; justify-content: flex-end; font-size: 12px; }
+  .match-participants__short-name { display: inline; }
+  .match-participants__full-name { display: none; }
+  .match-participants--dark .match-participants__row { background: transparent; }
+}

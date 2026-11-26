@@ -1,0 +1,21 @@
+{
+  "short_name": "MLPN Podgląd",
+  "name": "MLPN — wersja do oceny",
+  "icons": [
+    {
+      "src": "logo1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logo1big.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ],
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "theme_color": "#163c78",
+  "background_color": "#f4f7fb"
+}

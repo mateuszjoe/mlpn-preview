@@ -1,0 +1,61 @@
+.mlpn-typer-ranking { min-width: 0; color: var(--games-ink, #172b49); }
+.mlpn-typer-ranking-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.mlpn-typer-ranking-heading h2 { margin: 0; font-size: clamp(28px, 3vw, 36px); }
+.mlpn-typer-ranking-heading p { color: var(--games-muted, #58677b); font-size: 12px; line-height: 1.6; margin: 8px 0 0; }
+.mlpn-typer-ranking-heading > svg { flex: none; color: #b98624; }
+.mlpn-typer-ranking-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; max-width: 760px; }
+.mlpn-typer-ranking-filters label { min-width: 0; display: grid; gap: 7px; font-size: 12px; font-weight: 700; }
+.mlpn-typer-ranking-filters select { width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid var(--games-line, #dce4ee); border-radius: 8px; background: var(--games-paper, #fff); color: inherit; font: inherit; }
+.mlpn-typer-ranking-filters select:disabled { opacity: .65; }
+.mlpn-typer-ranking-subfilter { min-width: 0; }
+.mlpn-typer-ranking-round { margin: -6px 0 18px; color: var(--games-muted, #58677b); font-size: 12px; line-height: 1.6; }
+.mlpn-typer-ranking-unavailable { padding: 18px; margin: 0 0 20px; border-radius: 10px; background: var(--games-soft, #edf2f7); color: var(--games-muted, #58677b); font-size: 13px; line-height: 1.7; }
+.mlpn-typer-ranking-personal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 21px 0; margin-bottom: 20px; border: 1px solid #375470; border-radius: 12px; background: #172f4c; color: #fff; }
+.mlpn-typer-ranking-personal > div { min-width: 0; display: grid; gap: 7px; padding: 0 18px; }
+.mlpn-typer-ranking-personal > div + div { border-left: 1px solid #ffffff26; }
+.mlpn-typer-ranking-personal span { color: #c8d5e6; font-size: 11px; line-height: 1.4; }
+.mlpn-typer-ranking-personal strong { font-size: 30px; line-height: 1.2; font-weight: 800; color: #edc66f; }
+.mlpn-typer-ranking-empty { padding: 20px; margin-bottom: 20px; background: var(--games-soft, #edf2f7); border-radius: 10px; }
+.mlpn-typer-ranking-empty p { margin: 0; color: var(--games-muted, #58677b); font-size: 13px; line-height: 1.7; }
+.mlpn-typer-ranking-empty button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 11px 16px; margin-top: 12px; border: 1px solid #dbb65f; border-radius: 8px; background: #edc66f; color: #172b49; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.mlpn-typer-ranking-board { border: 1px solid var(--games-line, #dce4ee); background: var(--games-paper, #fff); border-radius: 12px; overflow: hidden; }
+.mlpn-typer-ranking-board table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 0; }
+.mlpn-typer-ranking-board thead { background: var(--games-soft, #edf2f7); }
+.mlpn-typer-ranking-board th, .mlpn-typer-ranking-board td { padding: 16px 12px; text-align: left; border: 0; }
+.mlpn-typer-ranking-board thead th { font-size: 10px; font-weight: 700; color: var(--games-muted, #58677b); }
+.mlpn-typer-ranking-board tbody tr + tr { border-top: 1px solid var(--games-line, #dce4ee); }
+.mlpn-typer-ranking-board tbody td { font-size: 12px; font-variant-numeric: tabular-nums; }
+.mlpn-typer-ranking-board tbody tr.is-current { background: #c49c3910; box-shadow: inset 3px 0 #c59c42; }
+.mlpn-typer-ranking-board .mlpn-typer-ranking-place { width: 64px; text-align: center; padding-left: 8px; padding-right: 8px; }
+.mlpn-typer-ranking-medal { display: inline-grid; place-items: center; min-width: 30px; min-height: 30px; padding: 3px; border-radius: 50%; font-size: 13px; font-weight: 800; color: var(--games-muted, #58677b); }
+.mlpn-typer-ranking-medal.is-place-1 { background: #f5e5b8; color: #725017; }
+.mlpn-typer-ranking-medal.is-place-2 { background: #e4eaf0; color: #4d6176; }
+.mlpn-typer-ranking-medal.is-place-3 { background: #f1dfcf; color: #80522f; }
+.mlpn-typer-ranking-player { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; line-height: 1.5; font-weight: 700; }
+.mlpn-typer-ranking-player > span { overflow-wrap: anywhere; min-width: 0; }
+.mlpn-typer-ranking-player small { display: inline-flex; padding: 1px 6px; border-radius: 4px; background: #edc66f; color: #172b49; font-size: 9px; line-height: 1.5; font-weight: 800; }
+.mlpn-typer-ranking-record { display: block; color: var(--games-muted, #58677b); margin-top: 4px; font-size: 10px; line-height: 1.5; font-weight: 400; }
+.mlpn-typer-ranking-board .mlpn-typer-ranking-points { width: 70px; text-align: center; }
+.mlpn-typer-ranking-points strong { font-size: 20px; color: var(--games-ink, #172b49); }
+.mlpn-typer-ranking-board .mlpn-typer-ranking-accuracy { width: 120px; text-align: center; }
+.mlpn-typer-ranking-board .mlpn-typer-ranking-rounds { width: 80px; text-align: center; }
+.mlpn-typer-ranking-rules { margin: 16px 0 0; color: var(--games-muted, #58677b); font-size: 11px; line-height: 1.7; }
+.mlpn-games.is-dark .mlpn-typer-ranking-heading > svg { color: #edc66f; }
+@media (max-width: 700px) {
+  .mlpn-typer-ranking-board .mlpn-typer-ranking-rounds { display: none; }
+  .mlpn-typer-ranking-board .mlpn-typer-ranking-accuracy { width: 95px; }
+}
+@media (max-width: 480px) {
+  .mlpn-typer-ranking-filters { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .mlpn-typer-ranking-heading > svg { width: 26px; }
+  .mlpn-typer-ranking-personal { padding: 16px 0; }
+  .mlpn-typer-ranking-personal > div { padding: 0 10px; gap: 6px; }
+  .mlpn-typer-ranking-personal span { font-size: 9px; }
+  .mlpn-typer-ranking-personal strong { font-size: 23px; }
+  .mlpn-typer-ranking-board th, .mlpn-typer-ranking-board td { padding: 14px 8px; }
+  .mlpn-typer-ranking-board .mlpn-typer-ranking-accuracy { display: none; }
+  .mlpn-typer-ranking-board .mlpn-typer-ranking-place { width: 43px; padding-left: 5px; padding-right: 5px; }
+  .mlpn-typer-ranking-board .mlpn-typer-ranking-points { width: 48px; }
+  .mlpn-typer-ranking-player { font-size: 12px; }
+  .mlpn-typer-ranking-empty { padding: 16px; }
+}

@@ -1,0 +1,38 @@
+.player-appearances { --appearance-muted: #64748b; --appearance-border: #e2e8f0; --appearance-soft: #f8fafc; color: #172033; }
+.player-appearances--dark { --appearance-muted: #aab8ce; --appearance-border: #334155; --appearance-soft: rgba(255,255,255,.04); color: #f1f5f9; }
+.player-appearances__header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.player-appearances h2 { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+.player-appearances__header p { color: var(--appearance-muted); font-size: 12px; }
+.player-appearances__season { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.player-appearances__count { font-size: 13px; margin-bottom: 12px; }
+.player-appearances__error { margin: 0 0 14px; font-size: 13px; }
+.player-appearances__error button { font-weight: 700; text-decoration: underline; }
+.player-appearances__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.player-appearances__match { display: grid; grid-template-columns: 170px minmax(180px, 1fr) auto; align-items: center; gap: 12px 18px; padding: 16px; border: 1px solid var(--appearance-border); border-radius: 14px; background: var(--appearance-soft); }
+.player-appearances__date { display: grid; gap: 3px; font-size: 12px; }
+.player-appearances__date span, .player-appearances__result, .player-appearances__source { color: var(--appearance-muted); font-size: 11px; }
+.player-appearances__fixture { min-width: 0; }
+.player-appearances__fixture a { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center; font-size: 14px; }
+.player-appearances__fixture a:hover { text-decoration: underline; }
+.player-appearances__fixture a:focus-visible, .player-appearances__season button:focus-visible { outline: 2px solid #0284c7; outline-offset: 4px; border-radius: 4px; }
+.player-appearances__fixture a span { overflow-wrap: anywhere; }
+.player-appearances__fixture a span:first-child { text-align: right; }
+.player-appearances__own-team { font-weight: 800; }
+.player-appearances__score { font-size: 20px; padding: 4px 10px; border: 1px solid var(--appearance-border); border-radius: 9px; white-space: nowrap; }
+.player-appearances__result { display: block; text-align: center; margin-top: 4px; }
+.player-appearances__stats { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: flex-end; font-size: 11px; }
+.player-appearances__stats span { white-space: nowrap; color: var(--appearance-muted); }
+.player-appearances__stats b { color: #172033; font-size: 13px; margin-left: 3px; }
+.player-appearances--dark .player-appearances__stats b { color: #f1f5f9; }
+.player-appearances__source { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 1100px) {
+  .player-appearances__match { grid-template-columns: 150px minmax(0,1fr); }
+  .player-appearances__stats { grid-column: 2; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .player-appearances__header { align-items: flex-start; flex-wrap: wrap; }
+  .player-appearances__match { grid-template-columns: minmax(0,1fr); padding: 12px; gap: 12px; }
+  .player-appearances__date { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+  .player-appearances__stats { grid-column: 1; justify-content: center; }
+  .player-appearances__fixture a { font-size: 13px; gap: 8px; }
+}

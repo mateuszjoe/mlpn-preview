@@ -1,0 +1,49 @@
+.mlpn-typer-organizer { min-width: 0; color: var(--games-ink, #172b49); }
+.mto-heading { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:22px; }
+.mto-heading h2 { margin:0; font-size:clamp(26px,3vw,36px); }
+.mto-heading p, .mto-hint { margin:7px 0 12px; color:var(--games-muted,#58677b); font-size:12px; line-height:1.6; }
+.mto-setup { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:12px; margin-bottom:22px; }
+.mlpn-typer-organizer label:not(.mto-match):not(.mto-hit) { display:grid; gap:7px; min-width:0; font-size:12px; font-weight:700; }
+.mto-filters label > span { display:flex; align-items:center; gap:6px; }
+.mlpn-typer-organizer :is(input:not([type=checkbox]):not([type=radio]),select) { width:100%; min-width:0; min-height:44px; padding:10px; border:1px solid var(--games-line,#dce4ee); border-radius:8px; background:var(--games-paper,#fff); color:inherit; font:inherit; }
+.mlpn-typer-organizer :is(button,input,select):focus-visible { outline:3px solid #c59c42; outline-offset:3px; }
+.mto-season { display:grid; align-content:end; gap:9px; padding:0 7px 12px; }
+.mto-season span { color:var(--games-muted,#58677b); font-size:11px; }
+.mto-season strong { font-size:18px; }
+.mto-selected { border:1px solid var(--games-line,#dce4ee); background:var(--games-paper,#fff); padding:18px; border-radius:12px; }
+.mto-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.mto-section-heading h3 { margin:0; font-size:22px; }
+.mto-section-heading > strong { color:#9e731e; font-size:20px; }
+.mto-selected-list { display:grid; gap:8px; }
+.mto-selected-row { display:flex; align-items:center; gap:12px; padding:11px; border:1px solid var(--games-line,#dce4ee); background:var(--games-soft,#edf2f7); border-radius:8px; }
+.mto-selected-row.is-hit { border-color:#c59c42; }
+.mto-number { flex:none; font-size:11px; color:var(--games-muted,#58677b); }
+.mto-selected-team { display:grid; gap:4px; flex:1; min-width:0; }
+.mto-selected-team strong { font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.mto-selected-team > span { color:var(--games-muted,#58677b); font-size:10px; line-height:1.5; }
+.mto-hit { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px; min-height:44px; cursor:pointer; font-size:12px; color:#a57924; }
+.mto-hit input { accent-color:#b58a2f; }
+.mto-remove { display:grid; place-items:center; min-width:36px; min-height:44px; border:0; border-radius:6px; background:transparent; color:var(--games-muted,#58677b); cursor:pointer; }
+.mto-actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }
+.mto-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:10px 14px; border:1px solid var(--games-line,#dce4ee); border-radius:8px; background:var(--games-paper,#fff); color:inherit; font:700 12px/1.5 var(--mlpn-body-font,sans-serif); cursor:pointer; }
+.mto-button.is-primary { border-color:#dbb65f; background:#edc66f; color:#243044; }
+.mto-error,.mto-notice,.mto-confirm,.mto-empty { margin:12px 0; padding:13px; border-radius:8px; font-size:12px; line-height:1.6; background:var(--games-soft,#edf2f7); }
+.mto-error { background:#fff0d3; color:#704b12; }
+.mto-error ul { margin:0; padding-left:18px; }
+.mto-notice { background:#deefe4; color:#17694a; }
+.mto-confirm p { margin:0 0 10px; }
+.mto-confirm button + button { margin-left:8px; }
+.mto-filters { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; }
+.mto-pool { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:580px; overflow:auto; padding:3px; }
+.mto-match { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--games-line,#dce4ee); border-radius:8px; background:var(--games-paper,#fff); cursor:pointer; }
+.mto-match.is-selected { border-color:#c59c42; }
+.mto-match input { flex:none; width:18px; height:18px; accent-color:#a57924; }
+.mto-match:has(input:disabled) { opacity:.6; cursor:default; }
+.mto-match > div { display:grid; gap:6px; min-width:0; }
+.mto-match-meta { color:var(--games-muted,#58677b); font-size:10px; line-height:1.5; }
+.mto-match strong { font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.mlpn-games.is-dark .mto-hit,.mlpn-games.is-dark .mto-section-heading > strong { color:#edc66f; }
+.mto-admin-season { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; color:var(--games-ink,#172b49); font-size:12px; font-weight:700; }
+.mto-admin-season select { min-height:44px; padding:9px 12px; border:1px solid var(--games-line,#dce4ee); border-radius:8px; color:inherit; background:var(--games-paper,#fff); }
+@media(max-width:1000px) { .mto-setup { grid-template-columns:repeat(2,minmax(0,1fr)); } .mto-pool { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:480px) { .mto-setup,.mto-filters { grid-template-columns:minmax(0,1fr); } .mto-season { display:flex; align-items:center; padding:0; } .mto-selected { padding:12px; } .mto-selected-row { flex-wrap:wrap; gap:7px; padding:9px; } .mto-selected-team { flex-basis:calc(100% - 26px); } .mto-hit { margin-left:auto; } .mto-actions button { width:100%; } .mto-heading > button { width:100%; } }
