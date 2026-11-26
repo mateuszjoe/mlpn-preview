@@ -42,6 +42,9 @@ import SeasonHonoursCarousel from "./components/SeasonHonoursCarousel";
 import MainNavigation, { MobileNavigation } from "./components/MainNavigation";
 import MatchParticipants, { PlayerProfileLink } from "./components/MatchParticipants";
 import MatchDetailsDialog from "./components/MatchDetailsDialog";
+import HomeMatchTimeline from "./components/HomeMatchTimeline";
+import MatchSchedulePage from "./components/MatchSchedulePage";
+import { isMissingMatchResult } from "./components/MatchTimelineParts";
 import MemberAccount from "./components/MemberAccount";
 import MemberToolbar from "./components/MemberToolbar";
 import { buildMatchParticipants } from "./lib/matchParticipants";
@@ -497,6 +500,7 @@ const LEAGUE_SLUG_TO_CONTEXT = Object.fromEntries(
 
 const HOME_SECTION_TO_SLUG = {
   home: "",
+  schedule: "harmonogram",
   news: "aktualnosci",
   archive: "archiwum",
   [BOOK_PREVIEW_SECTION]: BOOK_PREVIEW_SLUG,
@@ -5117,6 +5121,11 @@ export default function App() {
   // menu
   const homeMenu = [
     {
+      id: "schedule",
+      label: "Harmonogram",
+      icon: <Calendar size={18} className="e3d-ico" />,
+    },
+    {
       id: "news",
       label: "Aktualności",
       icon: <FileText size={18} className="e3d-ico" />,
@@ -5855,6 +5864,18 @@ export default function App() {
           );
         case "polls":
           return <PollsPage darkMode={darkMode} polls={polls} />;
+        case "schedule":
+          return dataLoading ? <Card darkMode={darkMode}><div role="status">Ładowanie spotkań…</div></Card> : (
+            <MatchSchedulePage key={currentSeason} fixtures={Object.values(matchMetaById)} season={currentSeason} darkMode={darkMode}
+              onOpenTeam={openTeam}
+              getTeamLogo={team => activeTeamLogoRegistry[team]}
+              matchHref={fixture => buildRouteUrl({ activeContext: "home", activeSection: "schedule", selectedMatchId: fixture.id, matchViewMode: "page", currentSeason })}
+              teamHref={team => buildRouteUrl({ activeContext: "home", activeSection: "schedule", selectedTeam: team, currentSeason })}
+              renderMatchDetails={(fixture, onClose) => <TimelineMatchDetails fixture={fixture} onClose={onClose} darkMode={darkMode}
+                matches={matches} stats={stats} playersByTeam={playersByTeam} openTeam={openTeam}
+                openPlayer={openPlayer} goToLeague={goToLeague} openGallery={openMatchGallery} />}
+            />
+          );
         case "archive":
           return <HomeArchivePage darkMode={darkMode} />;
         case BOOK_PREVIEW_SECTION:
@@ -10439,7 +10460,7 @@ function MatchDetailsInline({ darkMode, match, openTeam, openPlayer, openGallery
   </Card>;
 }
 
-function MatchDetails({ darkMode, match, onBack, openTeam, openPlayer, goToLeague, openGallery }) {
+function MatchDetails({ darkMode, match, onBack, openTeam, openPlayer, goToLeague, openGallery, scoreLabel }) {
   const leagueName = ({ '1st': 'I Liga', '2nd': 'II Liga', '3rd': 'III Liga' }[match.league] || match.league);
   return <div className="space-y-4">
     {onBack && <BackHeader darkMode={darkMode} title="Szczegóły spotkania" onBack={onBack} />}
@@ -10452,7 +10473,7 @@ function MatchDetails({ darkMode, match, onBack, openTeam, openPlayer, goToLeagu
           </div>
         </div>
         <div className={classNames('px-3 py-2 sm:px-5 rounded-2xl border font-black text-xl sm:text-2xl whitespace-nowrap e3d-pill', darkMode ? 'bg-white/5 border-white/10' : 'bg-black/5 border-black/10')}>
-          {formatTeamScore(match.homeGoals, match.awayGoals)}
+          {scoreLabel || formatTeamScore(match.homeGoals, match.awayGoals)}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-row-reverse sm:justify-start">
           <TeamLogo team={match.away} darkMode={darkMode} size={48} onClick={() => openTeam(match.away)} />
@@ -12377,448 +12398,54 @@ function HomeSponsorCarousel({ sponsors = [], openSponsorLink }) {
   );
 }
 
-export function HomeDashboardFeatureCard({
-  darkMode,
-  currentSeason,
-  featuredMatchData,
-  featuredMatchLive,
-  featuredMatchPlayed,
-  featuredTone,
-  seasonPulseLabel,
-  featuredStatusLabel,
-  featuredRoundLabel,
-  featuredMetaLine,
-  featuredActionLabel,
-  featuredHomeForm,
-  featuredAwayForm,
-  featuredPositionOf,
-  spotlightLeagues,
-  leagueLabel,
-  topScorer,
-  topAssister,
-  bestFormTeam,
-  expandedMatchId,
-  matchById,
-  stats = {},
-  matches = [],
-  playersByTeam = {},
-  goToLeague,
-  openLeagueStats,
-  openMatch,
-  openTeam,
-  openPlayer,
-  openGallery,
-  openHomeTab,
-  sponsors = [],
-  openSponsor,
-}) {
-  const primaryLeagueId = featuredMatchData?.league || spotlightLeagues[0]?.id || null;
-  const focusedLeagueId = primaryLeagueId;
-  const focusedLeagueTitle = focusedLeagueId ? leagueLabel(focusedLeagueId) : "MLPN";
-  const bestFormSummary = bestFormTeam?.form5?.length
-    ? bestFormTeam.form5.map((item) => item.result).join(" ")
-    : null;
-  const visibleSponsors = Array.isArray(sponsors) ? sponsors.filter((sponsor) => sponsor?.name) : [];
-  const featuredPlayedDetails = featuredMatchData?.id ? matchById?.[featuredMatchData.id] : null;
-  const featuredDetailsMatch = featuredPlayedDetails || featuredMatchData;
-  const featuredExpanded = !!featuredMatchData?.id && expandedMatchId === featuredMatchData.id;
-  const showSeasonHonours = Number(currentSeason) === 2026 && !(IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4)));
-  const openSponsorLink = (sponsor) => {
-    if (!sponsor) return;
-    if (sponsorRouteId(sponsor)) {
-      openSponsor?.(sponsor);
-    } else if (sponsor.websiteUrl) {
-      window.open(sponsor.websiteUrl, "_blank", "noopener,noreferrer");
-    }
-  };
+function TimelineMatchDetails({ fixture, darkMode, matches = [], stats, playersByTeam, openTeam, openPlayer, goToLeague, openGallery, onClose }) {
+  const navigate = callback => value => { onClose?.(); callback?.(value); };
+  const match = matches.find(item => item.id === fixture.id);
+  if (isLiveFixture(fixture)) return <LiveMatchDetails darkMode={darkMode} fixture={fixture} openTeam={navigate(openTeam)} openPlayer={navigate(openPlayer)} />;
+  if (match) return <>
+    {isMissingMatchResult(match) && <p className="mb-3 text-sm">Wynik nie został jeszcze uzupełniony.</p>}
+    <MatchDetails darkMode={darkMode} match={match} scoreLabel={isMissingMatchResult(match) ? "—" : undefined}
+      openTeam={navigate(openTeam)} openPlayer={navigate(openPlayer)} goToLeague={navigate(goToLeague)} openGallery={navigate(openGallery)} />
+  </>;
+  return <UpcomingMatchDetails darkMode={darkMode} fixture={fixture} stats={stats} matches={matches}
+    playersByTeam={playersByTeam} openTeam={navigate(openTeam)} openPlayer={navigate(openPlayer)} />;
+}
 
+export function HomeDashboardFeatureCard({
+  darkMode, currentSeason, fixtures = [], stats = {}, matches = [], playersByTeam = {},
+  goToLeague, openTeam, openPlayer, openGallery, openHomeTab, sponsors = [], openSponsor,
+}) {
+  const visibleSponsors = Array.isArray(sponsors) ? sponsors.filter(sponsor => sponsor?.name) : [];
+  const showSeasonHonours = Number(currentSeason) === 2026 && !(IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4)));
+  const openSponsorLink = sponsor => {
+    if (!sponsor) return;
+    if (sponsorRouteId(sponsor)) openSponsor?.(sponsor);
+    else if (sponsor.websiteUrl) window.open(sponsor.websiteUrl, "_blank", "noopener,noreferrer");
+  };
   return (
-    <Card
-      darkMode={darkMode}
-      className={classNames(
-        "mlpn-home-hero mlpn-navy-surface self-start p-0 overflow-hidden",
-        showSeasonHonours && "mlpn-home-season-summary",
-        !showSeasonHonours && featuredMatchLive && "mlpn-live-frame"
-      )}
-    >
+    <Card darkMode={darkMode} className={classNames("mlpn-home-hero mlpn-navy-surface self-start p-0 overflow-hidden", showSeasonHonours && "mlpn-home-season-summary")}>
       <div className="relative overflow-hidden p-4 sm:p-5 lg:p-6">
         <div className="relative z-[1] space-y-4 lg:space-y-5">
           {showSeasonHonours ? (
-            <SeasonHonoursCarousel
-              TeamLogo={TeamLogo}
-              openTeam={openTeam}
-              openPlayer={openPlayer}
+            <SeasonHonoursCarousel TeamLogo={TeamLogo} openTeam={openTeam} openPlayer={openPlayer}
               playerHref={playerId => buildRouteUrl({ activeContext: "home", activeSection: "home", selectedPlayerId: playerId, currentSeason })}
-              goToLeague={goToLeague}
-            />
+              goToLeague={goToLeague} />
           ) : (
-          <>
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
-            <div className="space-y-3">
-              <div className="flex flex-wrap gap-2">
-                <span className="mlpn-home-badge border-white/20 bg-white/10 text-white">
-                  MLPN Match Center
-                </span>
-                <span className={classNames("mlpn-home-badge", featuredTone.badge)}>
-                  {featuredMatchLive ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="mlpn-live-dot" aria-hidden="true" />
-                      LIVE
-                    </span>
-                  ) : (
-                    featuredStatusLabel
-                  )}
-                </span>
-                <span className="mlpn-home-badge border-white/15 bg-black/20 text-white/75">
-                  {featuredRoundLabel}
-                </span>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-black tracking-[0.2em] uppercase text-white/70">
-                  {seasonPulseLabel}
-                </div>
-                <div className="mt-2 text-3xl sm:text-4xl lg:text-[2.9rem] font-black leading-[0.92] text-white">
-                  {featuredMatchData ? "Mecz pod lupą" : "Puls sezonu"}
-                </div>
-                <div className="mt-3 max-w-3xl text-sm sm:text-base text-white/80 leading-relaxed">
-                  {featuredMatchData
-                    ? "Wybrany mecz kolejki z kontekstem tabeli i szybkim wejściem do szczegółów."
-                    : "Najważniejsze informacje z ligi w jednym miejscu."}
-                </div>
-              </div>
-            </div>
-
-            <div className="w-full xl:max-w-[330px]">
-              <div className="rounded-[24px] border border-white/12 bg-black/20 p-3 backdrop-blur-sm">
-                <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                  Na teraz
-                </div>
-                <div className="mt-1 text-sm font-bold text-white/90">
-                  {featuredMetaLine}
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-                  {primaryLeagueId && (
-                    <button
-                      type="button"
-                      onClick={() => goToLeague?.(primaryLeagueId)}
-                      className="rounded-2xl border border-white/15 bg-white/10 px-3 py-3 text-sm font-black text-white transition-colors hover:bg-white/15"
-                    >
-                      {leagueLabel(primaryLeagueId)}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      featuredMatchData ? openMatch?.(featuredMatchData.id) : openHomeTab("news")
-                    }
-                    className="rounded-2xl border border-white/15 bg-white px-3 py-3 text-sm font-black text-slate-900 transition-colors hover:bg-slate-100"
-                  >
-                    {featuredMatchData ? featuredActionLabel : "Aktualności ligi"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-              <div className={classNames(
-                "rounded-[30px] border border-white/12 bg-black/20 p-3 sm:p-4 lg:p-5 backdrop-blur-sm",
-                featuredMatchLive && "mlpn-live-frame-inner"
-              )}>
-            <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_240px_minmax(0,1fr)] lg:items-center">
-              <button
-                type="button"
-                onClick={() => featuredMatchData?.home && openTeam?.(featuredMatchData.home)}
-                disabled={!featuredMatchData?.home}
-                className="mlpn-home-panel rounded-[24px] border p-4 text-left lg:text-right disabled:cursor-default"
-              >
-                <div className="flex items-center gap-3 lg:flex-row-reverse">
-                  <TeamLogo
-                    team={featuredMatchData?.home}
-                    darkMode={true}
-                    size={72}
-                    framed={false}
-                    imgScale={0.92}
-                    decorative
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                      {featuredMatchData?.home
-                        ? featuredPositionOf(featuredMatchData.home)
-                          ? `#${featuredPositionOf(featuredMatchData.home)} w tabeli`
-                          : "Drużyna gospodarzy"
-                        : "Brak danych"}
-                    </div>
-                    <div className="mt-1 whitespace-normal text-xl sm:text-[1.55rem] font-black text-white leading-[1.05]">
-                      {featuredMatchData?.home
-                        ? displayTeamName(featuredMatchData.home)
-                        : "Czekamy na mecz"}
-                    </div>
-                    <div className="mt-3 flex items-center gap-1 lg:justify-end">
-                      {featuredHomeForm.length ? (
-                        featuredHomeForm.map((item, idx) => (
-                          <FormDot
-                            key={`featured-home-form-${featuredMatchData?.id || "none"}-${idx}`}
-                            v={item.result}
-                            title={item.score ? `${item.score} ${displayTeamName(item.opponent)}` : `Forma: ${item.result}`}
-                            small
-                          />
-                        ))
-                      ) : (
-                        <span className="text-xs text-white/55">Forma pojawi się po rozegraniu spotkań.</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </button>
-
-              <div className="rounded-[26px] border border-white/12 bg-white/[0.07] px-4 py-5 text-center shadow-[0_14px_30px_rgba(2,7,17,0.18)]">
-                <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/60">
-                  {featuredMatchData ? featuredMetaLine : "MLPN"}
-                </div>
-                {featuredMatchData ? (
-                  featuredMatchLive ? (
-                    <>
-                      <LiveBadge className="mx-auto mt-3" />
-                      <div className="mt-3 flex items-end justify-center gap-2 text-white">
-                        <span className="text-5xl sm:text-6xl font-black leading-none">
-                          {featuredMatchData.homeGoals ?? 0}
-                        </span>
-                        <span className="pb-1 text-2xl font-black text-red-200/75">-</span>
-                        <span className="text-5xl sm:text-6xl font-black leading-none">
-                          {featuredMatchData.awayGoals ?? 0}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-sm font-semibold text-red-100">
-                        Aktualny wynik
-                      </div>
-                    </>
-                  ) : featuredMatchPlayed ? (
-                    <>
-                      <div className="mt-3 flex items-end justify-center gap-2 text-white">
-                        <span className="text-5xl sm:text-6xl font-black leading-none">
-                          {featuredMatchData.homeGoals}
-                        </span>
-                        <span className="pb-1 text-2xl font-black text-white/45">:</span>
-                        <span className="text-5xl sm:text-6xl font-black leading-none">
-                          {featuredMatchData.awayGoals}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-sm font-semibold text-white/72">
-                        Końcowy rezultat
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className={classNames(
-                        "mt-3 font-black leading-none text-white",
-                        featuredMatchData.scheduleHidden ? "text-2xl sm:text-3xl" : "text-4xl sm:text-5xl"
-                      )}>
-                        {featuredMatchData.scheduleHidden
-                          ? "Termin wkrótce"
-                          : featuredMatchData.time || "Godzina TBD"}
-                      </div>
-                      <div className="mt-2 text-sm font-semibold text-white/72">
-                        {featuredMatchData.scheduleHidden
-                          ? "Dokładny dzień i godzina zostaną podane później"
-                          : "Start spotkania"}
-                      </div>
-                    </>
-                  )
-                ) : (
-                  <>
-                    <div className="mt-3 text-4xl sm:text-5xl font-black leading-none text-white">
-                      MLPN
-                    </div>
-                    <div className="mt-2 text-sm font-semibold text-white/72">
-                      Czekamy na kolejne wydarzenie
-                    </div>
-                  </>
-                )}
-
-                {featuredMatchData && (
-                  <>
-                    <MediaIcons
-                      darkMode={true}
-                      videoUrl={featuredMatchData.videoUrl}
-                      galleryUrl={featuredMatchData.galleryUrl}
-                      onOpenGallery={
-                        featuredMatchData.hasGallery
-                          ? () => openGallery?.(featuredMatchData)
-                          : undefined
-                      }
-                      galleryCount={featuredMatchData.galleryCount || 0}
-                      className="mt-4 justify-center"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => openMatch?.(featuredMatchData.id)}
-                      className="mt-4 w-full rounded-2xl border border-white/15 bg-white/10 px-3 py-3 text-sm font-black text-white transition-colors hover:bg-white/15"
-                    >
-                      {featuredActionLabel}
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => featuredMatchData?.away && openTeam?.(featuredMatchData.away)}
-                disabled={!featuredMatchData?.away}
-                className="mlpn-home-panel rounded-[24px] border p-4 text-left disabled:cursor-default"
-              >
-                <div className="flex items-center gap-3">
-                  <TeamLogo
-                    team={featuredMatchData?.away}
-                    darkMode={true}
-                    size={72}
-                    framed={false}
-                    imgScale={0.92}
-                    decorative
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                      {featuredMatchData?.away
-                        ? featuredPositionOf(featuredMatchData.away)
-                          ? `#${featuredPositionOf(featuredMatchData.away)} w tabeli`
-                          : "Drużyna gości"
-                        : "Brak danych"}
-                    </div>
-                    <div className="mt-1 whitespace-normal text-xl sm:text-[1.55rem] font-black text-white leading-[1.05]">
-                      {featuredMatchData?.away
-                        ? displayTeamName(featuredMatchData.away)
-                        : "Czekamy na rywala"}
-                    </div>
-                    <div className="mt-3 flex items-center gap-1">
-                      {featuredAwayForm.length ? (
-                        featuredAwayForm.map((item, idx) => (
-                          <FormDot
-                            key={`featured-away-form-${featuredMatchData?.id || "none"}-${idx}`}
-                            v={item.result}
-                            title={item.score ? `${item.score} ${displayTeamName(item.opponent)}` : `Forma: ${item.result}`}
-                            small
-                          />
-                        ))
-                      ) : (
-                        <span className="text-xs text-white/55">Forma pojawi się po rozegraniu spotkań.</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {featuredExpanded && featuredDetailsMatch && (
-            <div
-              id={`details-${featuredMatchData.id}`}
-              className="rounded-[24px] border border-white/10 bg-black/15 p-2 sm:p-3"
-            >
-              {featuredMatchLive ? (
-                <LiveMatchDetails
-                  darkMode={true}
-                  fixture={featuredMatchData}
-                  openTeam={openTeam}
-                  openPlayer={openPlayer}
-                />
-              ) : featuredMatchPlayed || featuredPlayedDetails ? (
-                <MatchDetailsInline
-                  darkMode={true}
-                  match={featuredDetailsMatch}
-                  openTeam={openTeam}
-                  openPlayer={openPlayer}
-                  openGallery={openGallery}
-                />
-              ) : (
-                <UpcomingMatchDetailsInline
-                  darkMode={true}
-                  fixture={featuredMatchData}
-                  stats={stats}
-                  matches={matches}
-                  playersByTeam={playersByTeam}
-                  openTeam={openTeam}
-                  openPlayer={openPlayer}
-                />
-              )}
-            </div>
+            <HomeMatchTimeline fixtures={fixtures} season={currentSeason} darkMode={darkMode} onOpenTeam={openTeam}
+              getTeamLogo={team => activeTeamLogoRegistry[team]}
+              onOpenSchedule={() => openHomeTab?.("schedule")}
+              scheduleHref={buildRouteUrl({ activeContext: "home", activeSection: "schedule", currentSeason })}
+              matchHref={fixture => buildRouteUrl({ activeContext: "home", activeSection: "home", selectedMatchId: fixture.id, matchViewMode: "page", currentSeason })}
+              teamHref={team => buildRouteUrl({ activeContext: "home", activeSection: "home", selectedTeam: team, currentSeason })}
+              renderMatchDetails={(fixture, onClose) => <TimelineMatchDetails fixture={fixture} onClose={onClose} darkMode={darkMode}
+                matches={matches} stats={stats} playersByTeam={playersByTeam} openTeam={openTeam}
+                openPlayer={openPlayer} goToLeague={goToLeague} openGallery={openGallery} />}
+            />
           )}
-
-          <div className="grid gap-2 md:grid-cols-3">
-            <button
-              type="button"
-              disabled={!focusedLeagueId}
-              onClick={() => focusedLeagueId && openLeagueStats?.(focusedLeagueId, "scorers")}
-              className="rounded-[22px] border border-white/10 bg-black/15 p-4 text-left transition-colors enabled:hover:bg-white/10 disabled:cursor-default"
-            >
-              <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                Strzelec • {focusedLeagueTitle}
-              </div>
-              <div className="mt-2 text-lg font-black text-white">
-                {topScorer?.name || "Brak danych"}
-              </div>
-              <div className="mt-1 text-sm text-white/70">
-                {topScorer
-                  ? `${displayTeamName(topScorer.team)} • ${topScorer.goals || 0} goli`
-                  : "Po pierwszych golach pokażemy lidera tej ligi."}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              disabled={!focusedLeagueId}
-              onClick={() => focusedLeagueId && openLeagueStats?.(focusedLeagueId, "teams")}
-              className="rounded-[22px] border border-white/10 bg-black/15 p-4 text-left transition-colors enabled:hover:bg-white/10 disabled:cursor-default"
-            >
-              <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                Forma • {focusedLeagueTitle}
-              </div>
-              <div className="mt-2 text-lg font-black text-white">
-                {bestFormTeam?.team ? displayTeamName(bestFormTeam.team) : "Brak danych"}
-              </div>
-              <div className="mt-1 text-sm text-white/70">
-                {bestFormTeam
-                  ? `${bestFormTeam.points} pkt w ostatnich ${bestFormTeam.games} meczach${bestFormSummary ? ` • ${bestFormSummary}` : ""}`
-                  : "Forma zespołów pojawi się po rozegraniu spotkań."}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              disabled={!focusedLeagueId}
-              onClick={() => focusedLeagueId && openLeagueStats?.(focusedLeagueId, "assists")}
-              className="rounded-[22px] border border-white/10 bg-black/15 p-4 text-left transition-colors enabled:hover:bg-white/10 disabled:cursor-default"
-            >
-              <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
-                Asysty • {focusedLeagueTitle}
-              </div>
-              <div className="mt-2 text-lg font-black text-white">
-                {topAssister?.name || "Brak danych"}
-              </div>
-              <div className="mt-1 text-sm text-white/70">
-                {topAssister
-                  ? `${displayTeamName(topAssister.team)} • ${topAssister.assists || 0} asyst`
-                  : "Ranking asyst pojawi się po rozegraniu spotkań."}
-              </div>
-            </button>
-          </div>
-
-          </>
-          )}
-
           {visibleSponsors.length > 0 && (
             <div className="flex flex-col gap-2 rounded-[22px] border border-white/10 bg-black/10 px-3 py-3 md:flex-row md:items-center md:justify-between">
-              <div className="shrink-0 md:w-[112px]">
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-white/45">
-                  Wspierają nas
-                </span>
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <HomeSponsorCarousel
-                  sponsors={visibleSponsors}
-                  openSponsorLink={openSponsorLink}
-                />
-              </div>
+              <div className="shrink-0 md:w-[112px]"><span className="text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Wspierają nas</span></div>
+              <div className="min-w-0 flex-1"><HomeSponsorCarousel sponsors={visibleSponsors} openSponsorLink={openSponsorLink} /></div>
             </div>
           )}
         </div>
@@ -13637,6 +13264,7 @@ function HomeDashboardMatchStrip({
   openGallery,
   leagueLabel,
   suppressDetailsForId,
+  resultsOnly = false,
 }) {
   const renderUpcoming = (f) => {
     const playedMatch = matchById?.[f.id];
@@ -13867,8 +13495,8 @@ function HomeDashboardMatchStrip({
   };
 
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
-      <Card darkMode={darkMode} className="p-0 overflow-hidden">
+    <div className={classNames("grid gap-3", !resultsOnly && "lg:grid-cols-2")}>
+      {!resultsOnly && <Card darkMode={darkMode} className="p-0 overflow-hidden">
         <div className={classNames("px-4 pt-4 pb-2 border-b", darkMode ? "border-white/10" : "border-gray-200")}>
           <div className="text-lg font-extrabold">Najbliższe mecze</div>
           <div className={classNames("text-xs", darkMode ? "text-gray-400" : "text-gray-600")}>
@@ -13884,7 +13512,7 @@ function HomeDashboardMatchStrip({
             </div>
           )}
         </div>
-      </Card>
+      </Card>}
 
       <Card darkMode={darkMode} className="p-0 overflow-hidden">
         <div className={classNames("px-4 pt-4 pb-2 border-b", darkMode ? "border-white/10" : "border-gray-200")}>
@@ -13935,7 +13563,6 @@ function HomeDashboard({
 }) {
   const simulatedSeason = IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4));
   const isCompleted = !simulatedSeason && seasonStatus === 'completed';
-  const isActiveSeason = simulatedSeason || seasonStatus === 'active' || seasonStatus === 'in_progress';
   const leagueLabel = (id) => ({ "1st": "I Liga", "2nd": "II Liga", "3rd": "III Liga" }[id] || id);
   const isExcludedFromProgress = (status) => {
     const key = String(status || "").toLowerCase();
@@ -13965,7 +13592,6 @@ function HomeDashboard({
     ? typerMatches.filter((item) => item && typeof item === "object")
     : [];
   const tableByLeague = safeStats.tableByLeague || {};
-  const teamStatsByTeam = safeStats.teamStats || {};
   const topScorers = (Array.isArray(safeStats.topScorers) ? safeStats.topScorers : [])
     .filter((row) => isPositiveStatLeader(row, "goals"));
   const topAssists = (Array.isArray(safeStats.topAssists) ? safeStats.topAssists : [])
@@ -14343,115 +13969,7 @@ function HomeDashboard({
     };
   }, [heroSlides.length]);
 
-  const featuredMatchData = useMemo(
-    () => liveFixtures[0] || heroUpcoming || heroRecent || upcoming[0] || lastMatches[0] || null,
-    [liveFixtures, heroUpcoming, heroRecent, upcoming, lastMatches]
-  );
-  const featuredMatchLive = isLiveFixture(featuredMatchData);
-  const featuredMatchPlayed =
-    !featuredMatchLive && featuredMatchData?.homeGoals != null && featuredMatchData?.awayGoals != null;
-  const featuredLeagueTable = featuredMatchData?.league
-    ? tableByLeague[featuredMatchData.league] || []
-    : [];
-  const featuredLeagueHasResults = hasLeagueTableResults(featuredLeagueTable);
-  const featuredPositionOf = (team) =>
-    featuredLeagueHasResults
-      ? featuredLeagueTable.find((row) => row.team === team)?.pos || null
-      : null;
-  const featuredFormOf = (team) =>
-    Array.isArray(teamStatsByTeam?.[team]?.form5)
-      ? teamStatsByTeam[team].form5.slice(0, 5).map(normalizeFormItem).filter(Boolean)
-      : [];
-  const featuredHomeForm = featuredMatchData?.home
-    ? featuredFormOf(featuredMatchData.home)
-    : [];
-  const featuredAwayForm = featuredMatchData?.away
-    ? featuredFormOf(featuredMatchData.away)
-    : [];
   const spotlightLeagues = leagueOverview.slice(0, 3);
-  const bestFormTeams = useMemo(() => {
-    return Object.values(teamStatsByTeam || {})
-      .map((team) => {
-        const form5 = Array.isArray(team?.form5)
-          ? team.form5.slice(0, 5).map(normalizeFormItem).filter(Boolean)
-          : [];
-        if (!form5.length || !team?.team || team?.withdrawn) return null;
-        const points = form5.reduce(
-          (sum, item) => sum + (item?.result === "W" ? 3 : item?.result === "R" ? 1 : 0),
-          0
-        );
-        const wins = form5.filter((item) => item?.result === "W").length;
-        return {
-          team: team.team,
-          league: team.league,
-          form5,
-          points,
-          wins,
-          games: form5.length,
-        };
-      })
-      .filter(Boolean)
-      .sort((a, b) => {
-        if (b.points !== a.points) return b.points - a.points;
-        if (b.wins !== a.wins) return b.wins - a.wins;
-        return a.team.localeCompare(b.team, "pl");
-      });
-  }, [teamStatsByTeam]);
-  const bestFormTeam = bestFormTeams[0] || null;
-  const featuredStatsLeagueId = featuredMatchData?.league || null;
-  const featuredTopScorer = featuredStatsLeagueId
-    ? topScorers.find((row) => row.league === featuredStatsLeagueId) || null
-    : topScorers[0] || null;
-  const featuredTopAssister = featuredStatsLeagueId
-    ? topAssists.find((row) => row.league === featuredStatsLeagueId) || null
-    : topAssists[0] || null;
-  const featuredBestFormTeam = featuredStatsLeagueId
-    ? bestFormTeams.find((row) => row.league === featuredStatsLeagueId) || null
-    : bestFormTeam;
-  const featuredTone =
-    featuredMatchLive
-      ? {
-          badge: "border-red-300/60 bg-red-500/30 text-red-50",
-          pill: "text-red-50 bg-red-500/18 border-red-300/40",
-          line: "bg-red-300/90",
-        }
-      : featuredMatchData?.league === "1st"
-      ? {
-          badge: "border-rose-300/35 bg-rose-400/12 text-rose-100",
-          pill: "text-rose-100 bg-rose-400/14 border-rose-300/30",
-          line: "bg-rose-300/80",
-        }
-      : featuredMatchData?.league === "2nd"
-      ? {
-          badge: "border-sky-300/35 bg-sky-400/12 text-sky-100",
-          pill: "text-sky-100 bg-sky-400/14 border-sky-300/30",
-          line: "bg-sky-300/80",
-        }
-      : {
-          badge: "border-emerald-300/35 bg-emerald-400/12 text-emerald-100",
-          pill: "text-emerald-100 bg-emerald-400/14 border-emerald-300/30",
-          line: "bg-emerald-300/80",
-        };
-  const seasonPulseLabel = isCompleted
-    ? `Sezon ${currentSeason} został zamknięty`
-    : isActiveSeason
-    ? `Gramy kolejkę ${currentRound}`
-    : `Trwają przygotowania do sezonu ${currentSeason}`;
-  const featuredStatusLabel = "Wybrany mecz";
-  const featuredRoundLabel =
-    featuredMatchData?.round != null ? `Kolejka ${featuredMatchData.round}` : "MLPN";
-  const featuredMetaLine = featuredMatchData
-    ? fixtureDashboardMetaLine(
-        featuredMatchData,
-        featuredRoundLabel,
-        featuredMatchPlayed ? leagueLabel(featuredMatchData.league) : ""
-      )
-    : seasonPulseLabel;
-  const featuredActionLabel = featuredMatchLive
-    ? "Śledź LIVE"
-    : featuredMatchPlayed
-    ? "Pełen raport meczu"
-    : "Szczegóły spotkania";
   const featuredStoryButtons = heroSlideButtonDefs.filter((b) => hasHeroSlideKind(b.kind));
 
   return (
@@ -14466,25 +13984,7 @@ function HomeDashboard({
             <HomeDashboardFeatureCard
               darkMode={darkMode}
               currentSeason={currentSeason}
-              featuredMatchData={featuredMatchData}
-              featuredMatchLive={featuredMatchLive}
-              featuredMatchPlayed={featuredMatchPlayed}
-              featuredTone={featuredTone}
-              seasonPulseLabel={seasonPulseLabel}
-              featuredStatusLabel={featuredStatusLabel}
-              featuredRoundLabel={featuredRoundLabel}
-              featuredMetaLine={featuredMetaLine}
-              featuredActionLabel={featuredActionLabel}
-              featuredHomeForm={featuredHomeForm}
-              featuredAwayForm={featuredAwayForm}
-              featuredPositionOf={featuredPositionOf}
-              spotlightLeagues={spotlightLeagues}
-              leagueLabel={leagueLabel}
-              topScorer={featuredTopScorer}
-              topAssister={featuredTopAssister}
-              bestFormTeam={featuredBestFormTeam}
-              expandedMatchId={expandedMatchId}
-              matchById={matchById}
+              fixtures={fixtures}
               stats={stats}
               matches={matches}
               playersByTeam={playersByTeam}
@@ -14514,9 +14014,7 @@ function HomeDashboard({
                 openPlayer={openPlayer}
                 openGallery={openGallery}
                 leagueLabel={leagueLabel}
-                suppressDetailsForId={
-                  featuredMatchData?.id === expandedMatchId ? featuredMatchData.id : null
-                }
+                resultsOnly
               />
             )}
 

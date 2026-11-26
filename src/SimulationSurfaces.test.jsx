@@ -44,12 +44,10 @@ test('league home displays its upcoming match and hides final honours even if th
 });
 
 test('home shows the ongoing-season match view instead of the completed-season honours carousel', async () => {
-  await render(<HomeDashboardFeatureCard currentSeason={2026} featuredMatchData={next} featuredMatchPlayed={false}
-    featuredTone={{}} featuredHomeForm={[]} featuredAwayForm={[]} featuredPositionOf={() => null}
-    spotlightLeagues={[]} leagueLabel={() => 'I Liga'} matchById={{}} />);
+  await render(<HomeDashboardFeatureCard currentSeason={2026} fixtures={[next]} />);
   expect(host.querySelector('.season-honours')).toBeNull();
   expect(host.textContent).not.toContain('Podsumowanie sezonu');
-  expect(host.textContent).toContain('Start spotkania');
+  expect(host.textContent).toContain('Najbliższy mecz');
   expect(host.textContent).toContain('18:00');
 });
 

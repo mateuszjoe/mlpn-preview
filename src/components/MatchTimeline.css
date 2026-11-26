@@ -1,0 +1,105 @@
+.home-match-timeline, .match-schedule { min-width: 0; }
+.home-match-timeline { container-type: inline-size; color: #f4f8ff; }
+.home-match-timeline__heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 20px; }
+.home-match-timeline__heading > a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; color: #f1cf86; font-size: 12px; font-weight: 800; text-decoration: none; }
+.home-match-timeline__heading > a:hover { text-decoration: underline; }
+.home-match-timeline h2 { margin: 0; font-family: var(--mlpn-display-font); font-size: clamp(30px, 3vw, 40px); line-height: 1.1; font-weight: 800; }
+.home-match-timeline__content { display: grid; gap: 20px; }
+.home-match-timeline__featured { min-width: 0; padding: 18px; border: 1px solid #ffffff2e; border-radius: 17px; background: linear-gradient(130deg, #ffffff0b, #082b4263); display: flex; flex-direction: column; }
+.home-match-timeline__featured-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.home-match-timeline__label { font-size: 10px; font-weight: 800; color: #f1cf86; text-transform: uppercase; letter-spacing: .05em; }
+.home-match-timeline__date { margin: 16px 0 8px; text-align: center; font-size: 13px; color: #dbe6f5; font-weight: 600; }
+.home-match-timeline__match { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; flex: 1; padding: 16px 0 22px; }
+.home-match-timeline__team { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; color: #fff; text-decoration: none; font-family: var(--mlpn-display-font); font-size: 19px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.home-match-timeline__team:hover > span:last-child { text-decoration: underline; }
+.match-timeline__crest { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #f3f7fb; color: #66798f; padding: 3px; }
+.match-timeline__crest img { width: 100%; height: 100%; object-fit: contain; }
+.home-match-timeline__team .match-timeline__crest { width: 74px; height: 74px; padding: 7px; }
+.home-match-timeline__team .match-timeline__crest > svg { width: 42px; height: 42px; }
+.home-match-timeline__middle { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.home-match-timeline__middle strong { font-family: var(--mlpn-display-font); font-size: clamp(27px, 3vw, 36px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-match-timeline__middle > span { font-size: 10px; color: #b8c9de; }
+.home-match-timeline__details { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; border-radius: 10px; background: #f0cf87; color: #162b43; text-decoration: none; font-size: 12px; font-weight: 800; }
+.home-match-timeline__details:hover { background: #ffe3a9; }
+.home-match-timeline__next { min-width: 0; }
+.home-match-timeline__next h3 { font-family: var(--mlpn-display-font); margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+.match-timeline__list { display: grid; min-width: 0; }
+.match-timeline__row { min-width: 0; display: grid; grid-template-columns: 68px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 3px; border-bottom: 1px solid #ffffff20; color: inherit; text-decoration: none; border-radius: 4px; }
+.match-timeline__row:last-child { border-bottom: none; }
+.match-timeline__row:hover { background: #ffffff0b; }
+.match-timeline__kickoff { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-variant-numeric: tabular-nums; }
+.match-timeline__kickoff > strong { font-size: 14px; line-height: 1.2; }
+.match-timeline__short-date { font-size: 10px; line-height: 1.4; color: #b8c9de; }
+.match-timeline__fixture { min-width: 0; display: grid; gap: 4px; }
+.match-timeline__meta { font-size: 10px; color: #b8c9de; line-height: 1.4; }
+.match-timeline__row-team { display: flex; min-width: 0; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; line-height: 1.35; }
+.match-timeline__row-team > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.match-timeline__row-team .match-timeline__crest { width: 23px; height: 23px; padding: 2px; }
+.match-timeline__row-team .match-timeline__crest svg { width: 18px; height: 18px; }
+.match-timeline__row-end { display: flex; justify-content: flex-end; align-items: center; color: #d4dfec; }
+.match-timeline__row-score { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.match-timeline__missing-result { max-width: 45px; font-size: 10px; line-height: 1.35; text-align: right; }
+.match-timeline__live { display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 10px; line-height: 1.2; font-weight: 800; text-transform: uppercase; color: #ffcfcc; }
+.match-timeline__live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ff7678; }
+.match-timeline__empty { margin: 0; padding: 18px 0; color: #b8c9de; font-size: 12px; line-height: 1.6; }
+.home-match-timeline__footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 18px; border-top: 1px solid #ffffff20; padding-top: 16px; }
+.home-match-timeline__footer > span { font-size: 11px; color: #b8c9de; }
+.home-match-timeline a:focus-visible, .match-schedule a:focus-visible, .match-schedule button:focus-visible, .match-schedule input:focus-visible, .match-schedule select:focus-visible { outline: 2px solid #e5b94f; outline-offset: 3px; }
+@container (min-width: 720px) {
+  .home-match-timeline__content { grid-template-columns: minmax(0, .95fr) minmax(0,1.05fr); }
+  .home-match-timeline__team .match-timeline__crest { width: 96px; height: 96px; padding: 9px; }
+  .home-match-timeline__team { font-size: 24px; }
+  .home-match-timeline__middle strong { font-size: 44px; }
+}
+
+.match-schedule { color: #1b304c; --schedule-border: #d8e1ec; --schedule-muted: #5d718d; --schedule-bg: #fff; --schedule-soft: #edf3f8; }
+.match-schedule.is-dark { color: #eaf1fb; --schedule-border: #33455e; --schedule-muted: #b8c9de; --schedule-bg: #17283f; --schedule-soft: #20344e; }
+.match-schedule__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+.match-schedule__heading > div > span { color: var(--schedule-muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.match-schedule__heading h1 { margin: 5px 0 0; font-size: clamp(28px, 3vw, 38px); line-height: 1.15; font-weight: 800; font-family: var(--mlpn-display-font); }
+.match-schedule__heading > svg { flex: none; color: #a47824; }
+.match-schedule__filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px; }
+.match-schedule__date-field, .match-schedule__league-field { display: grid; gap: 6px; min-width: 0; flex: 0 1 190px; }
+.match-schedule__filters label { font-size: 11px; font-weight: 700; color: var(--schedule-muted); }
+.match-schedule__filters input, .match-schedule__filters select, .match-schedule__nearest { width: 100%; min-width: 0; min-height: 42px; border: 1px solid var(--schedule-border); border-radius: 9px; padding: 9px 12px; background: var(--schedule-bg); color: inherit; font-family: inherit; font-size: 12px; }
+.match-schedule__nearest { width: auto; font-weight: 700; }
+.match-schedule__nearest:hover, .match-schedule__range button:hover { background: var(--schedule-soft); }
+.match-schedule__range { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
+.match-schedule__range p { margin: 0; text-align: center; font-size: 13px; font-weight: 700; }
+.match-schedule__range button { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid var(--schedule-border); border-radius: 10px; background: var(--schedule-bg); color: inherit; }
+.match-schedule__days { display: grid; gap: 16px; }
+.match-schedule__day { min-width: 0; border: 1px solid var(--schedule-border); border-radius: 14px; overflow: hidden; background: var(--schedule-bg); }
+.match-schedule__day h2 { margin: 0; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--mlpn-display-font); font-size: 20px; line-height: 1.25; font-weight: 700; border-bottom: 1px solid var(--schedule-border); background: var(--schedule-soft); }
+.match-schedule__day h2 > span { flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 50%; background: var(--schedule-bg); color: var(--schedule-muted); font-family: inherit; font-size: 12px; }
+.match-schedule__day .match-timeline__list { padding: 0 14px; }
+.match-schedule .match-timeline__row { grid-template-columns: 65px minmax(0,1fr) auto; padding: 14px 4px; border-color: var(--schedule-border); }
+.match-schedule .match-timeline__row:hover { background: var(--schedule-soft); }
+.match-schedule .match-timeline__meta, .match-schedule .match-timeline__row-end, .match-schedule .match-timeline__empty { color: var(--schedule-muted); }
+.match-schedule .match-timeline__row-team { font-size: 13px; }
+.match-schedule .match-timeline__row-score { font-size: 18px; color: inherit; }
+.match-schedule .match-timeline__empty { padding: 14px 16px; }
+.match-schedule .match-timeline__live { color: #bf2536; }
+.match-schedule.is-dark .match-timeline__live { color: #ffb7bd; }
+.match-schedule__undated { margin-top: 22px; }
+@media (max-width: 479px) {
+  .home-match-timeline__heading { margin-bottom: 16px; }
+  .home-match-timeline__featured { padding: 13px 10px; }
+  .home-match-timeline__team { font-size: 17px; }
+  .home-match-timeline__team .match-timeline__crest { width: 56px; height: 56px; padding: 5px; }
+  .home-match-timeline__match { gap: 5px; }
+  .home-match-timeline__date { font-size: 12px; }
+  .match-timeline__row { grid-template-columns: 57px minmax(0,1fr) auto; gap: 7px; }
+  .match-timeline__row-team { gap: 5px; font-size: 11px; }
+  .match-timeline__short-date { font-size: 9px; }
+  .match-schedule__filters { gap: 10px; }
+  .match-schedule__date-field { flex: 1 1 135px; }
+  .match-schedule__league-field { flex: 1 1 135px; }
+  .match-schedule__nearest { flex-basis: 100%; }
+  .match-schedule__range { justify-content: space-between; gap: 7px; }
+  .match-schedule__range p { font-size: 11px; }
+  .match-schedule__day h2 { padding: 12px; font-size: 18px; }
+  .match-schedule__day .match-timeline__list { padding: 0 9px; }
+  .match-schedule .match-timeline__row { grid-template-columns: 44px minmax(0,1fr) auto; gap: 7px; }
+  .match-schedule .match-timeline__row-team { font-size: 12px; }
+  .match-schedule .match-timeline__row-score { font-size: 15px; }
+}

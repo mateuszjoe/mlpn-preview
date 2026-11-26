@@ -1,6 +1,7 @@
 import { rankStandings } from './standingsRanking';
 
 const FINISHED = new Set(['completed', 'walkover_home', 'walkover_away']);
+const NOT_SCHEDULED = new Set(['cancelled', 'canceled', 'postponed', 'unplayed']);
 const STAT_FIELDS = ['goals', 'assists', 'yellow_cards', 'red_cards', 'appearances'];
 const zeroStats = () => Object.fromEntries(STAT_FIELDS.map(key => [key, 0]));
 const key = (player, team, league) => `${player}|${team}|${league}`;
@@ -12,7 +13,8 @@ export function matchWasPlayed(match, date) {
 
 export function simulateMatch(match, date) {
   if (match.match_date && String(match.match_date).slice(0, 10) < date) return match;
-  return { ...match, status: 'scheduled', home_goals: null, away_goals: null,
+  const status = NOT_SCHEDULED.has(match.status) ? match.status : 'scheduled';
+  return { ...match, status, home_goals: null, away_goals: null,
     mvp_player_id: null, mvp_team_id: null, mvp_name: null, video_url: null, gallery_url: null,
     notes: String(match.notes || '').includes('[MLPN_SCHEDULE_HIDDEN]') ? '[MLPN_SCHEDULE_HIDDEN]' : null,
     referee: null, referee_id: null };

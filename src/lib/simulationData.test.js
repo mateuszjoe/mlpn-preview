@@ -1,4 +1,5 @@
 import { buildSimulationStandings, buildSimulationStats, simulatedPlayerStats, simulateMatch } from './simulationData';
+import { getMatchTimeline } from './matchTimeline';
 
 const date = '2026-10-01';
 const match = (id, home, away, hg, ag, day = '2026-09-20', extra = {}) => ({ id, season_id: 's26', league_id: 'l1', league_code: '1st',
@@ -11,6 +12,31 @@ test('results on October1 and unknown dates become upcoming without leaking resu
   expect(original.home_goals).toBe(8);
   expect(simulateMatch({ ...original, match_date: null }, date).status).toBe('scheduled');
   expect(simulateMatch(match('past', 'A', 'B', 1, 0), date).status).toBe('completed');
+});
+
+test('the simulated schedule does not revive cancelled, postponed or unplayed fixtures', () => {
+  const rows = ['cancelled', 'canceled', 'postponed', 'unplayed', 'completed'].map(status =>
+    match(status, 'A', 'B', 8, 7, '2026-10-03', { status, match_time: '12:00', mvp_name: 'Someone' }));
+  const fixtures = rows.map(row => simulateMatch(row, date)).map(row => ({
+    id: row.id, date: row.match_date, time: row.match_time, status: row.status,
+  }));
+  expect(getMatchTimeline(fixtures, { now: new Date('2026-10-01T00:00:00+02:00') }).upcoming.map(fixture => fixture.id))
+    .toEqual(['completed']);
+  expect(rows[0].status).toBe('cancelled');
+});
+
+test.each(['cancelled', 'canceled', 'postponed', 'unplayed'])('preserves undated %s status while clearing result metadata', status => {
+  const simulated = simulateMatch(match('unknown', 'A', 'B', 8, 7, null, {
+    status, mvp_name: 'Someone', video_url: 'video', gallery_url: 'gallery', referee: 'Someone',
+  }), date);
+  expect(simulated).toMatchObject({
+    status, home_goals: null, away_goals: null, mvp_name: null, video_url: null, gallery_url: null, referee: null,
+  });
+  const timeline = getMatchTimeline([{ id: simulated.id, date: simulated.match_date, status: simulated.status }], {
+    now: new Date('2026-10-01T00:00:00+02:00'),
+  });
+  expect(timeline.featured).toBeNull();
+  expect(timeline.undated).toEqual([]);
 });
 
 test('standings rebuild only known past results and use direct encounters for equal points', () => {

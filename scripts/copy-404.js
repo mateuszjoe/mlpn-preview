@@ -20,7 +20,7 @@ fs.copyFileSync(indexPath, notFoundPath);
 console.log("Created build/404.html for GitHub Pages client-side routes.");
 fs.writeFileSync(path.join(buildDir, '.nojekyll'), '');
 const publicRoutes = ['gry', 'gry/typer', 'gry/fantasy', 'gry/quiz', 'admin', 'turnieje',
-  'aktualnosci', 'ankiety', 'wolni-zawodnicy', 'druzyny', 'zawodnicy', 'archiwum',
+  'aktualnosci', 'harmonogram', 'ankiety', 'wolni-zawodnicy', 'druzyny', 'zawodnicy', 'archiwum',
   ...['o-nas', 'regulamin', 'sponsorzy', 'kontakt', 'rodo', 'polityka-prywatnosci', 'usuwanie-danych'].map(route => `info/${route}`),
   ...[1, 2, 3].flatMap(league => ['', '/tabela', '/kalendarz', '/galerie', '/druzyny', '/statystyki'].map(route => `${league}-liga${route}`))];
 for (const route of publicRoutes) {
