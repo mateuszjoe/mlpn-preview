@@ -159,11 +159,14 @@ test('acknowledgement in another tab closes this announcement but unrelated stor
   expect(dialog()).toBeNull();
 });
 
-test('the dark announcement exposes its heading, five features and an accessible close control', async () => {
+test('the dark announcement includes games, the league book and the other new features', async () => {
   await render({ darkMode: true });
   expect(dialog().classList.contains('is-dark')).toBe(true);
   expect(document.getElementById(dialog().getAttribute('aria-labelledby')).textContent).toBe('Nowości w MLPN');
-  expect(dialog().querySelectorAll('.mlpn-whats-new-list > li')).toHaveLength(5);
+  expect(dialog().querySelectorAll('.mlpn-whats-new-list > li')).toHaveLength(7);
+  for (const feature of ['Typer', 'Quiz MLPN', 'Fantasy liga', 'Księga MLPN']) {
+    expect(dialog().textContent).toContain(feature);
+  }
   expect(dialog().textContent).toContain('Harmonogram według dat');
   expect(document.activeElement.getAttribute('aria-label')).toBe('Zamknij nowości');
 });

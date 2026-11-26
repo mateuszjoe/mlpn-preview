@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, LayoutDashboard, LogIn, Search, Shield } from 'lucide-react';
+import { BookOpen, CalendarDays, Gamepad2, LayoutDashboard, LogIn, Search, Shield } from 'lucide-react';
 import MatchDetailsDialog from './MatchDetailsDialog';
 import './WhatsNew.css';
 
-export const WHATS_NEW_VERSION = '2026-11-remaster';
+export const WHATS_NEW_VERSION = '2026-11-remaster-games';
 export const WHATS_NEW_STORAGE_KEY = 'mlpn-preview:whats-new:seen';
 
 const features = [
+  { Icon: Gamepad2, title: 'Typer, Quiz MLPN i Fantasy liga', text: 'Typuj wyniki 1X2, odpowiadaj na czas i układaj własną ósemkę.' },
+  { Icon: BookOpen, title: 'Księga MLPN', text: 'Historia ligi, rekordy, mistrzowie i statystyki z poprzednich sezonów.' },
   { Icon: LogIn, title: 'Logowanie przez Google i Facebooka', text: 'Zaloguj się i ustaw swój profil: nazwę, zdjęcie oraz drużynę.' },
   { Icon: Shield, title: 'Twoja drużyna i najbliższy mecz', text: 'Rywal, dzień i godzina spotkania — zawsze pod ręką, na górze strony.' },
   { Icon: LayoutDashboard, title: 'Odświeżona strona główna', text: 'Nowy wygląd, najbliższy mecz i krótka lista kolejnych spotkań.' },
