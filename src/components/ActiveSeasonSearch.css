@@ -1,8 +1,8 @@
 .mlpn-active-search { position: relative; width: 220px; max-width: 100%; min-width: 0; color: #1c304c; }
 .mlpn-active-search .mlpn-active-search__toggle, .mlpn-active-search .mlpn-active-search__close { display: none; }
 .mlpn-active-search__field { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 10px; border: 1px solid #ffffff40; border-radius: 10px; color: #d7e5f4; background: #ffffff0d; }
-.mlpn-active-search.is-surface .mlpn-active-search__field { border-color: #cdd9e8; color: #425775; background: #ffffffb3; }
-.mlpn-active-search.is-surface.is-dark .mlpn-active-search__field { border-color: #42546d; color: #d7e5f4; background: #ffffff08; }
+.mlpn-active-search.is-surface .mlpn-active-search__field { border-color: #7fa9b8; color: #245d74; background: #edf7fa; box-shadow: 0 2px 6px #173f4c0a; }
+.mlpn-active-search.is-surface.is-dark .mlpn-active-search__field { border-color: #568e9b; color: #d8f3f4; background: #183742; }
 .mlpn-active-search__field:focus-within { border-color: #f1d17c; box-shadow: 0 0 0 2px #f1d17c22; }
 .mlpn-active-search.is-surface .mlpn-active-search__field:focus-within { border-color: #b89035; box-shadow: 0 0 0 2px #d5b56222; }
 .mlpn-active-search__field > svg { flex: none; }
@@ -32,14 +32,15 @@
 @media (max-width: 767px) { .mlpn-active-search { width: 100%; } .mlpn-active-search__field { min-height: 40px; } .mlpn-active-search__field input { font-size: 16px; } .mlpn-active-search__panel { width: 100%; } }
 @media (max-width: 1023px) {
   .mlpn-active-search.is-mobile-compact { position: static; flex: 0 0 40px; width: 40px; }
-  .mlpn-active-search.is-mobile-compact .mlpn-active-search__toggle { display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #526b87; cursor: pointer; }
-  .mlpn-active-search.is-mobile-compact.is-dark .mlpn-active-search__toggle { color: #b9c9dd; }
-  .mlpn-active-search.is-mobile-compact .mlpn-active-search__toggle:hover { background: #7895b51a; }
+  .mlpn-active-search.is-mobile-compact .mlpn-active-search__toggle { display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid #1d5269; border-radius: 9px; background: #245d74; color: #fff; box-shadow: 0 2px 6px #173f4c1a; cursor: pointer; }
+  .mlpn-active-search.is-mobile-compact.is-dark .mlpn-active-search__toggle { color: #102d38; border-color: #85d8d0; background: #79cec6; }
+  .mlpn-active-search.is-mobile-compact .mlpn-active-search__toggle:hover { background: #19485e; }
+  .mlpn-active-search.is-mobile-compact.is-dark .mlpn-active-search__toggle:hover { background: #96e1da; }
   .mlpn-active-search.is-mobile-compact .mlpn-active-search__content { display: none; }
   .mlpn-active-search.is-mobile-compact.is-mobile-open .mlpn-active-search__content { display: block; position: absolute; z-index: 95; top: 0; left: 0; right: 0; }
-  .mlpn-active-search.is-mobile-compact .mlpn-active-search__field { min-height: 40px; background: #fff; color: #425775; border-color: #cdd9e8; }
+  .mlpn-active-search.is-mobile-compact .mlpn-active-search__field { min-height: 40px; background: #f4fbfc; color: #245d74; border-color: #7fa9b8; }
   .mlpn-active-search.is-mobile-compact .mlpn-active-search__field input { font-size: 16px; }
-  .mlpn-active-search.is-mobile-compact.is-dark .mlpn-active-search__field { background: #182c43; color: #d7e5f4; border-color: #42546d; }
+  .mlpn-active-search.is-mobile-compact.is-dark .mlpn-active-search__field { background: #183742; color: #d8f3f4; border-color: #568e9b; }
   .mlpn-active-search.is-mobile-compact .mlpn-active-search__clear { display: none; }
   .mlpn-active-search.is-mobile-compact .mlpn-active-search__close { display: grid; place-items: center; flex: none; width: 36px; min-width: 36px; height: 38px; min-height: 38px; padding: 0; margin-right: -8px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
   .mlpn-active-search.is-mobile-compact .mlpn-active-search__panel { top: calc(100% + 6px); left: 0; right: 0; max-height: min(400px, 50dvh); }

@@ -1,9 +1,10 @@
 .mlpn-member-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -3px 0 16px; padding: 0 0 10px; border-bottom: 1px solid #294c721c; min-width: 0; }
 .mlpn-member-toolbar-team { flex: 1; min-width: 0; }
-.mlpn-member-toolbar-choose { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; border: 0; background: transparent; padding: 6px 0; color: #456080; font-size: 12px; font-weight: 600; }
-.mlpn-member-toolbar-choose:hover { color: #1e7f68; }
+.mlpn-member-toolbar-choose { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; border: 1px solid #9cbfc7; border-radius: 10px; background: #edf7f8; padding: 6px 10px; color: #173f4c; font-size: 12px; font-weight: 600; }
+.mlpn-member-toolbar-choose:hover { background: #e0f0f2; }
 .mlpn-member-toolbar.is-dark { border-color: #ffffff20; }
-.mlpn-member-toolbar.is-dark .mlpn-member-toolbar-choose { color: #bfcee1; }
+.mlpn-member-toolbar.is-dark .mlpn-member-toolbar-choose { color: #e8f6f7; border-color: #426e7c; background: #183742; }
+.mlpn-member-toolbar.is-dark .mlpn-member-toolbar-choose:hover { background: #214854; }
 .mlpn-member-toolbar-retry { background: transparent; border: 0; color: inherit; font-size: 12px; text-decoration: underline; }
 @media (max-width: 1023px) {
   .mlpn-member-toolbar { flex-wrap: nowrap; gap: 4px; margin-bottom: 10px; padding-bottom: 6px; }
