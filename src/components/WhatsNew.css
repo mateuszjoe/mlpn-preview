@@ -1,0 +1,158 @@
+.mlpn-whats-new-dialog,
+.mlpn-whats-new-page {
+  --whats-new-paper: #fff;
+  --whats-new-ink: #172e3d;
+  --whats-new-muted: #536975;
+  --whats-new-line: #dce4e6;
+  --whats-new-icon-paper: #eaf3f1;
+  --whats-new-icon-ink: #20616a;
+  color: var(--whats-new-ink);
+}
+.mlpn-whats-new-dialog.is-dark,
+.mlpn-whats-new-page.is-dark {
+  --whats-new-paper: #112634;
+  --whats-new-ink: #eaf2f4;
+  --whats-new-muted: #b3c5ce;
+  --whats-new-line: #2a414d;
+  --whats-new-icon-paper: #1d3e48;
+  --whats-new-icon-ink: #a4d5ce;
+}
+.mlpn-match-dialog.mlpn-whats-new-dialog {
+  --match-dialog-paper: var(--whats-new-paper);
+  --match-dialog-ink: var(--whats-new-ink);
+  --match-dialog-line: var(--whats-new-line);
+  max-width: 560px;
+  border-color: #36505d;
+  border-radius: 16px;
+  box-shadow: 0 24px 72px #061a2866;
+}
+.mlpn-whats-new-dialog .mlpn-match-dialog-header {
+  padding: 16px 22px;
+  border-top: 3px solid #edc66f;
+  border-bottom: 0;
+  background: #102b3a;
+  color: #fff;
+}
+.mlpn-whats-new-dialog .mlpn-match-dialog-header h2 {
+  font-size: 32px;
+  font-weight: 800;
+}
+.mlpn-whats-new-dialog .mlpn-match-dialog-close {
+  border-color: #ffffff35;
+  background: #ffffff08;
+  color: #fff;
+}
+.mlpn-whats-new-dialog .mlpn-match-dialog-close:hover { background: #ffffff18; }
+.mlpn-whats-new-dialog .mlpn-match-dialog-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.mlpn-whats-new-dialog .mlpn-whats-new-content {
+  min-height: 0;
+  padding: 20px 24px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mlpn-whats-new-intro {
+  margin: 0 0 10px;
+  color: var(--whats-new-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.mlpn-whats-new-list { margin: 0; padding: 0; list-style: none; }
+.mlpn-whats-new-list > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 13px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--whats-new-line);
+}
+.mlpn-whats-new-list > li:last-child { border-bottom: 0; }
+.mlpn-whats-new-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--whats-new-icon-paper);
+  color: var(--whats-new-icon-ink);
+}
+.mlpn-whats-new-list h3 {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--whats-new-ink);
+}
+.mlpn-whats-new-list p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--whats-new-muted);
+  overflow-wrap: anywhere;
+}
+.mlpn-whats-new-confirm,
+.mlpn-whats-new-reopen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 46px;
+  padding: 11px 20px;
+  border: 1px solid #edc66f;
+  border-radius: 9px;
+  background: #edc66f;
+  color: #102b3a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.mlpn-whats-new-confirm { margin: 6px 24px 22px; }
+.mlpn-whats-new-confirm:hover,
+.mlpn-whats-new-reopen:hover { background: #f5d994; border-color: #f5d994; }
+.mlpn-whats-new-confirm:focus-visible,
+.mlpn-whats-new-reopen:focus-visible { outline: 3px solid #278176; outline-offset: 3px; }
+.mlpn-whats-new-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 26px 30px;
+  border: 1px solid var(--whats-new-line);
+  border-radius: 14px;
+  background: var(--whats-new-paper);
+}
+.mlpn-whats-new-page > header {
+  padding-top: 16px;
+  border-top: 3px solid #edc66f;
+}
+.mlpn-whats-new-page h1 {
+  margin: 0 0 14px;
+  color: var(--whats-new-ink);
+  font-family: var(--mlpn-display-font, 'Barlow Condensed', sans-serif);
+  font-size: 36px;
+  line-height: 1.2;
+}
+.mlpn-whats-new-page .mlpn-whats-new-list > li { padding: 18px 0; }
+.mlpn-whats-new-page .mlpn-whats-new-reopen { margin-top: 20px; }
+@media (max-width: 480px) {
+  .mlpn-match-dialog.mlpn-whats-new-dialog { border-radius: 14px; }
+  .mlpn-whats-new-dialog .mlpn-match-dialog-header { padding: 12px 15px; }
+  .mlpn-whats-new-dialog .mlpn-match-dialog-header h2 { font-size: 29px; }
+  .mlpn-whats-new-dialog .mlpn-whats-new-content { padding: 15px 17px 6px; }
+  .mlpn-whats-new-list > li { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
+  .mlpn-whats-new-icon { width: 34px; height: 36px; border-radius: 10px; }
+  .mlpn-whats-new-list h3 { font-size: 13px; }
+  .mlpn-whats-new-intro { font-size: 12px; }
+  .mlpn-whats-new-confirm { margin: 6px 17px 16px; }
+  .mlpn-whats-new-page { padding: 18px; }
+  .mlpn-whats-new-page h1 { font-size: 30px; }
+  .mlpn-whats-new-page .mlpn-whats-new-reopen { width: 100%; }
+}

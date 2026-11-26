@@ -47,6 +47,7 @@ import MatchSchedulePage from "./components/MatchSchedulePage";
 import { isMissingMatchResult } from "./components/MatchTimelineParts";
 import MemberAccount from "./components/MemberAccount";
 import MemberToolbar from "./components/MemberToolbar";
+import WhatsNewDialog, { WhatsNewPage, useWhatsNewAnnouncement } from "./components/WhatsNew";
 import { buildMatchParticipants } from "./lib/matchParticipants";
 import { normalizeGameRoute, gamePath } from "./lib/gamesRoutes";
 import { logoByTeam, resolvePreferredTeamLogo } from "./lib/teamLogos";
@@ -533,6 +534,7 @@ const LEAGUE_SLUG_TO_SECTION = Object.fromEntries(
 
 const INFO_SECTION_TO_SLUG = {
   about: "o-nas",
+  whatsNew: "nowosci",
   regulations: "regulamin-ligi",
   sponsors: "sponsorzy",
   rodo: "rodo",
@@ -3237,11 +3239,12 @@ function VideoIcon({
 /* =========================================
    INFO PAGE - Informacje o lidze
    ========================================= */
-function InfoPage({ darkMode, activeTab = "about", setActiveTab, sponsors = [], openSponsor }) {
+function InfoPage({ darkMode, activeTab = "about", setActiveTab, sponsors = [], openSponsor, onShowWhatsNew }) {
   return (
     <Card darkMode={darkMode} className="p-0">
       <div className="mx-auto w-full max-w-5xl px-5 py-6 md:px-8 md:py-8">
         {activeTab === "about" && <AboutPage darkMode={darkMode} />}
+        {activeTab === "whatsNew" && <WhatsNewPage darkMode={darkMode} onShow={onShowWhatsNew} />}
         {activeTab === "regulations" && <RegulationsPage darkMode={darkMode} />}
         {activeTab === "sponsors" && (
           <SponsorsPage darkMode={darkMode} sponsors={sponsors} openSponsor={openSponsor} />
@@ -4976,6 +4979,12 @@ export default function App() {
   }));
   const [initialSplashDone, setInitialSplashDone] = useState(false);
   const loadingScreenActive = !dataError && (!initialSplashDone || (dataLoading && !currentSeason));
+  const whatsNew = useWhatsNewAnnouncement({
+    enabled: isReviewPreview && routeReadyRef.current && !loadingScreenActive && !dataError &&
+      activeContext !== 'admin' && parseBrowserRoute().activeContext !== 'admin' && !isAuthCallbackRoute() &&
+      !memberAccountOpen && !mobileMenuOpen && !galleryOverlay.open && !selectedMatchId,
+    autoEnabled: !dataLoading && !(activeContext === 'info' && activeSection === 'whatsNew'),
+  });
 
   useEffect(() => {
     const livePool = publicSponsors.filter((sponsor) => sponsor?.name && (sponsor.logoUrl || sponsor.logo_url));
@@ -5191,6 +5200,11 @@ export default function App() {
   ];
 
   const infoMenu = [
+    {
+      id: "whatsNew",
+      label: "Co nowego",
+      icon: <Megaphone size={18} className="e3d-ico" />,
+    },
     {
       id: "about",
       label: "O nas",
@@ -5845,6 +5859,7 @@ export default function App() {
           setActiveTab={setActiveSection}
           sponsors={publicSponsors}
           openSponsor={openSponsor}
+          onShowWhatsNew={whatsNew.show}
         />
       );
     }
@@ -6573,6 +6588,8 @@ export default function App() {
           setGalleryOverlay((prev) => ({ ...prev, currentIndex: nextIndex }))
         }
       />
+
+      {whatsNew.open && <WhatsNewDialog darkMode={darkMode} onClose={whatsNew.close} />}
 
       {/* FOOTER */}
       <Footer
