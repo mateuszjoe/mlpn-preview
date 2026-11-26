@@ -70,3 +70,48 @@ test('stale team preferences cannot display another season and hidden dates stay
   await render({ teamId: 'home', fixtures: [] });
   expect(host.textContent).toContain('Kolejny mecz nie jest jeszcze zaplanowany.');
 });
+
+test('the selected team crest and name share one profile link, and picker options show their crests', async () => {
+  const logoTeams = teams.map((team, index) => ({ ...team, logoUrl: `https://images.example/club-${index}.png` }));
+  await render({ teamId: 'home', teams: logoTeams });
+  const teamLink = host.querySelector('.mlpn-my-team__name');
+  expect(teamLink.querySelector('img').getAttribute('src')).toBe('https://images.example/club-0.png');
+  expect(teamLink.querySelector('img').alt).toBe('');
+  expect(host.querySelectorAll('a[href*="/druzyna/"]')).toHaveLength(1);
+  expect(teamLink.querySelector('button, a')).toBeNull();
+  await click(teamLink);
+  expect(props.onOpenTeam).toHaveBeenCalledWith('Al Mar Wołomin');
+  await click(trigger());
+  expect([...host.querySelectorAll('.mlpn-my-team__option img')].map(img => img.getAttribute('src')))
+    .toEqual(['https://images.example/club-0.png', 'https://images.example/club-1.png']);
+});
+
+test('a missing or broken crest falls back without a broken image and resets on a new team or source', async () => {
+  const logoTeams = [
+    { id: 'empty', name: 'Klub bez herbu' },
+    { id: 'first', name: 'Pierwszy klub', logoUrl: 'https://images.example/broken.png' },
+    { id: 'second', name: 'Drugi klub', logoUrl: 'https://images.example/second.png' },
+  ];
+  await render({ teams: logoTeams, teamId: 'empty' });
+  expect(host.querySelector('.mlpn-my-team__name img')).toBeNull();
+  expect(host.querySelector('.mlpn-my-team__name .mlpn-my-team__symbol')).not.toBeNull();
+  await render({ teams: logoTeams, teamId: 'first' });
+  await act(async () => Simulate.error(host.querySelector('.mlpn-my-team__name img')));
+  expect(host.querySelector('.mlpn-my-team__name img')).toBeNull();
+  expect(host.querySelector('.mlpn-my-team__name .mlpn-my-team__symbol')).not.toBeNull();
+  await render({ teams: logoTeams, teamId: 'second' });
+  expect(host.querySelector('.mlpn-my-team__name img').getAttribute('src')).toBe('https://images.example/second.png');
+  await render({ teams: logoTeams, teamId: 'first' });
+  expect(host.querySelector('.mlpn-my-team__name img').getAttribute('src')).toBe('https://images.example/broken.png');
+  await act(async () => Simulate.error(host.querySelector('.mlpn-my-team__name img')));
+  await render({ teams: logoTeams.map(team => team.id === 'first' ? { ...team, logoUrl: 'https://images.example/fixed.png' } : team), teamId: 'first' });
+  expect(host.querySelector('.mlpn-my-team__name img').getAttribute('src')).toBe('https://images.example/fixed.png');
+});
+
+test('FC Faworyt uses the preferred local crest rather than a stale storage logo', async () => {
+  const faworyt = { id: 'faworyt', name: 'FC Faworyt', league: '3rd', logoUrl: 'https://example.supabase.co/storage/v1/object/public/logos/old.png' };
+  await render({ teams: [faworyt], teamId: 'faworyt' });
+  expect(host.querySelector('.mlpn-my-team__name img').getAttribute('src')).toContain('/fc faworyt.png');
+  await click(trigger());
+  expect(host.querySelector('.mlpn-my-team__option img').getAttribute('src')).toContain('/fc faworyt.png');
+});

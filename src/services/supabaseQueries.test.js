@@ -51,6 +51,18 @@ test('an actually empty season still returns a valid empty configuration', async
   });
 });
 
+test('the next chronological match sets the current round, not a later postponed spring fixture', async () => {
+  jest.spyOn(require('../lib/reviewSimulation'), 'simulationDateKey').mockReturnValue('2026-10-01');
+  responses.seasons = { data: { id: 'season', status: 'active' }, error: null };
+  responses.v_matches = { data: [
+    { round: 7, status: 'scheduled', match_date: '2026-10-20', match_time: '18:00', league_code: '1st' },
+    { round: 22, status: 'completed', match_date: '2026-09-25', league_code: '3rd' },
+    { round: 15, status: 'scheduled', match_date: '2026-10-03', match_time: '16:00', league_code: '2nd' },
+    { round: 18, status: 'scheduled', match_date: '2026-10-03', match_time: '14:30', league_code: '3rd' },
+  ], error: null };
+  await expect(fetchSeasonConfig(2026)).resolves.toMatchObject({ currentRound: 18 });
+});
+
 test('red-card ranking falls back to player statistics for the requested season when the view is missing', async () => {
   responses.v_top_red_cards = { data: null, error: { message: 'missing view' } };
   responses.player_season_stats = { data: [{

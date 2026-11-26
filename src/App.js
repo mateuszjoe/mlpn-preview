@@ -1,4 +1,6 @@
 import { stripAppBasePath, withAppBasePath } from './lib/appPaths';
+import { IS_SIMULATION, SIMULATION_DATE, simulationNow } from './lib/reviewSimulation';
+import { warsawClock } from './lib/myTeam';
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import {
   Sun,
@@ -898,7 +900,7 @@ function fixtureDayNumber(value) {
   );
 }
 
-function getCalendarCurrentRoundForLeague(
+export function getCalendarCurrentRoundForLeague(
   fixtures,
   leagueId,
   totalRoundsByLeague,
@@ -929,10 +931,7 @@ function getCalendarCurrentRoundForLeague(
   // datą, gdy danego dnia nie ma żadnego meczu). Datę kolejki reprezentujemy
   // medianą dat jej meczów, żeby pojedyncze przełożone spotkanie nie zaburzało
   // wyboru.
-  const now = new Date();
-  const todayNum = Math.round(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
-  );
+  const todayNum = fixtureDayNumber(warsawClock(simulationNow()).date);
 
   let bestRound = null;
   let bestDistance = Infinity;
@@ -2243,7 +2242,9 @@ function TeamLogo({
   src,
   framed = false,
   imgScale = 0.96,
+  decorative = false,
 }) {
+  const LogoElement = decorative ? 'span' : 'button';
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedSrc = resolvePreferredTeamLogo(team, src || activeTeamLogoRegistry[team]);
   const logoFilter = [
@@ -2260,8 +2261,8 @@ function TeamLogo({
   }, [resolvedSrc, team]);
 
   return (
-    <button
-      onClick={onClick}
+    <LogoElement
+      onClick={decorative ? undefined : onClick}
       className={classNames(
         "relative grid place-items-center hover:scale-[1.02] active:scale-[0.98]",
         framed
@@ -2310,7 +2311,7 @@ function TeamLogo({
           <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
         </svg>
       )}
-    </button>
+    </LogoElement>
   );
 }
 
@@ -2796,8 +2797,8 @@ function fixtureDashboardMetaLine(fixture, roundLabel, leagueLabel = "") {
   return parts.filter(Boolean).join(" • ");
 }
 
-function localDateKey(date = new Date()) {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+function localDateKey(date = simulationNow()) {
+  return warsawClock(date).date;
 }
 
 function timeToMinutes(time, fallback = 24 * 60) {
@@ -2809,7 +2810,7 @@ function timeToMinutes(time, fallback = 24 * 60) {
   return hours * 60 + minutes;
 }
 
-function isFixtureUpcomingFromNow(fixture, now = new Date()) {
+export function isFixtureUpcomingFromNow(fixture, now = simulationNow()) {
   const date = fixture?.date || fixture?.scheduleDate;
   if (!date) return true;
 
@@ -2819,7 +2820,7 @@ function isFixtureUpcomingFromNow(fixture, now = new Date()) {
 
   const time = fixture?.time || fixture?.scheduleTime;
   if (!time) return true;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowMinutes = timeToMinutes(warsawClock(now).time);
   return timeToMinutes(time, nowMinutes) >= nowMinutes;
 }
 
@@ -6467,6 +6468,9 @@ export default function App() {
 
         {/* CONTENT */}
         <main className="flex-1 w-full min-w-0 max-w-full overflow-x-hidden p-3 sm:p-4 md:p-6 md:ml-56 md:max-w-[1600px] mx-auto">
+          {IS_SIMULATION && <div className={classNames("mb-3 text-xs font-semibold", darkMode ? "text-amber-200" : "text-amber-800")}>
+            Symulacja · {new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Warsaw' }).format(simulationNow())}
+          </div>}
           {isReviewPreview && <MemberToolbar activeSeason={defaultSeason} viewedSeason={loadedSeason}
             fixtures={fixtures} darkMode={darkMode} onOpenAccount={openMemberAccount}
             onSearchSelect={result => {
@@ -6915,7 +6919,7 @@ function BackHeader({ darkMode, title, onBack }) {
   );
 }
 
-function LeagueHomePage({
+export function LeagueHomePage({
   darkMode,
   leagueId,
   leagueName,
@@ -6941,8 +6945,9 @@ function LeagueHomePage({
   totalRoundsByLeague,
   playedRoundsByLeague,
 }) {
-  const officialHonours = Number(currentSeason) === 2026 ? season2026Honours[leagueId] : null;
-  const isArchived = seasonStatus === 'completed' || Boolean(officialHonours);
+  const simulatedSeason = IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4));
+  const officialHonours = Number(currentSeason) === 2026 && !simulatedSeason ? season2026Honours[leagueId] : null;
+  const isArchived = !simulatedSeason && (seasonStatus === 'completed' || Boolean(officialHonours));
   const isExcludedFromUpcoming = (status) =>
     status === "cancelled" || status === "unplayed" || status === "postponed" || status === "live";
   const leagueTotalRounds = totalRoundsByLeague?.[leagueId] || totalRounds;
@@ -7579,7 +7584,7 @@ function LeagueHomePage({
       )}
 
       {/* Karta mistrza gdy wszystkie mecze rozegrane i brak nadchodzącego */}
-      {!isArchived && !liveMatch && !upcomingMatch && leagueHasResults && leagueTotalRounds > 0 && leaguePlayedRounds >= leagueTotalRounds && table[0] && (
+      {!isArchived && !simulatedSeason && !liveMatch && !upcomingMatch && leagueHasResults && leagueTotalRounds > 0 && leaguePlayedRounds >= leagueTotalRounds && table[0] && (
         <div
           className={classNames(
             "relative overflow-hidden rounded-2xl border-2 p-8 text-center e3d-card",
@@ -11383,7 +11388,7 @@ function PlayerProfile({ darkMode, playerId, currentSeason, openMatch, openTeam,
 
   const currentTeam = career.length > 0 ? career[0].team : '';
   const positionNames = { BR: "Bramkarz", OBR: "Obrońca", POM: "Pomocnik", NAP: "Napastnik" };
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(warsawClock(simulationNow()).date.slice(0, 4));
 
   if (loading) {
     return (
@@ -12375,7 +12380,7 @@ function HomeSponsorCarousel({ sponsors = [], openSponsorLink }) {
   );
 }
 
-function HomeDashboardFeatureCard({
+export function HomeDashboardFeatureCard({
   darkMode,
   currentSeason,
   featuredMatchData,
@@ -12420,7 +12425,7 @@ function HomeDashboardFeatureCard({
   const featuredPlayedDetails = featuredMatchData?.id ? matchById?.[featuredMatchData.id] : null;
   const featuredDetailsMatch = featuredPlayedDetails || featuredMatchData;
   const featuredExpanded = !!featuredMatchData?.id && expandedMatchId === featuredMatchData.id;
-  const showSeasonHonours = Number(currentSeason) === 2026;
+  const showSeasonHonours = Number(currentSeason) === 2026 && !(IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4)));
   const openSponsorLink = (sponsor) => {
     if (!sponsor) return;
     if (sponsorRouteId(sponsor)) {
@@ -12537,7 +12542,7 @@ function HomeDashboardFeatureCard({
                     size={72}
                     framed={false}
                     imgScale={0.92}
-                    onClick={() => featuredMatchData?.home && openTeam?.(featuredMatchData.home)}
+                    decorative
                   />
                   <div className="min-w-0 flex-1">
                     <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
@@ -12672,7 +12677,7 @@ function HomeDashboardFeatureCard({
                     size={72}
                     framed={false}
                     imgScale={0.92}
-                    onClick={() => featuredMatchData?.away && openTeam?.(featuredMatchData.away)}
+                    decorative
                   />
                   <div className="min-w-0 flex-1">
                     <div className="text-[10px] uppercase tracking-[0.18em] font-black text-white/55">
@@ -13931,8 +13936,9 @@ function HomeDashboard({
   seasonSummary,
   currentSeason,
 }) {
-  const isCompleted = seasonStatus === 'completed';
-  const isActiveSeason = seasonStatus === 'active' || seasonStatus === 'in_progress';
+  const simulatedSeason = IS_SIMULATION && Number(currentSeason) >= Number(SIMULATION_DATE.slice(0, 4));
+  const isCompleted = !simulatedSeason && seasonStatus === 'completed';
+  const isActiveSeason = simulatedSeason || seasonStatus === 'active' || seasonStatus === 'in_progress';
   const leagueLabel = (id) => ({ "1st": "I Liga", "2nd": "II Liga", "3rd": "III Liga" }[id] || id);
   const isExcludedFromProgress = (status) => {
     const key = String(status || "").toLowerCase();

@@ -1,3 +1,6 @@
+import { IS_SIMULATION, SIMULATION_DATE } from './reviewSimulation';
+import { createSimulationFetch } from './simulationFetch';
+
 export const IS_REVIEW_PREVIEW = process.env.REACT_APP_REVIEW_PREVIEW === 'true';
 export const PREVIEW_READ_ONLY_MESSAGE = 'To wersja do oceny. Logowanie i wysyłanie danych są wyłączone.';
 
@@ -14,7 +17,7 @@ const PUBLIC_TABLES = new Set([
 // reached accidentally, its request is rejected here before any network call.
 export function createReadOnlyPreviewFetch({ supabaseUrl, anonKey, fetchImpl = (...args) => globalThis.fetch(...args) }) {
   const origin = new URL(supabaseUrl).origin;
-  return async (input, init = {}) => {
+  const anonymousRead = async (input, init = {}) => {
     let url;
     try { url = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url); }
     catch { url = null; }
@@ -38,5 +41,16 @@ export function createReadOnlyPreviewFetch({ supabaseUrl, anonKey, fetchImpl = (
       method, headers, signal: init.signal || input?.signal,
       credentials: 'omit', redirect: 'error',
     });
+  };
+  const simulatedRead = IS_SIMULATION ? createSimulationFetch({ origin, read: anonymousRead, date: SIMULATION_DATE }) : null;
+  return async (input, init = {}) => {
+    // Validate the original request before the simulation may perform extra reads.
+    // Its internal requests go through this same anonymous allowlist.
+    let url;
+    try { url = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url); } catch { return anonymousRead(input, init); }
+    const method = String(init.method || input?.method || 'GET').toUpperCase();
+    const table = url.pathname.match(/^\/rest\/v1\/([a-z_][a-z0-9_]*)$/)?.[1];
+    if (!simulatedRead || url.origin !== origin || url.username || url.password || !['GET', 'HEAD'].includes(method) || !PUBLIC_TABLES.has(table)) return anonymousRead(input, init);
+    return simulatedRead(url.toString(), { ...init, method, signal: init.signal || input?.signal, headers: init.headers || input?.headers });
   };
 }

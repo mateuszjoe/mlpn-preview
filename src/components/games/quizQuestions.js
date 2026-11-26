@@ -1,5 +1,6 @@
 import { season2026Honours } from '../../data/season2026Honours';
 import { champions } from '../../data/mlpnBookHistory';
+import { SIMULATION_DATE } from '../../lib/reviewSimulation';
 
 // Questions use the organiser's gala selections, rather than live or simulated stats.
 const LEAGUES = { '1st': ['I ligi', 'I Liga', '1-liga'], '2nd': ['II ligi', 'II Liga', '2-liga'], '3rd': ['III ligi', 'III Liga', '3-liga'] };
@@ -76,4 +77,31 @@ const historyQuestions = champions.flatMap(row => ['gold', 'silver', 'bronze'].m
   sourceHref: `/1-liga/tabela?sezon=${row.year}`, sourceLabel: `Tabela I ligi ${row.year}`,
 })));
 
-export const quizQuestions = [...seasonQuestions, ...historyQuestions];
+export function quizQuestionsAtDate(date) {
+  if (!date) return [...seasonQuestions, ...historyQuestions];
+  const year = Number(date.slice(0, 4));
+  // Gala awards and current-year podiums are still unknown during the season.
+  const availableHistory = champions.filter(row => row.year < year).sort((a, b) => a.year - b.year);
+  const previousYear = availableHistory[availableHistory.length - 1]?.year;
+  const teams = [...new Set(availableHistory.flatMap(row => [row.gold, row.silver, row.bronze]))];
+  const records = teams.flatMap((team, index) => {
+    const podium = availableHistory.filter(row => [row.gold, row.silver, row.bronze].includes(team));
+    const firstYear = podium[0].year;
+    return [{
+      id: `history-${previousYear}-medal-count-${index}`, category: `Historia · do ${previousYear}`,
+      prompt: `Ile miejsc na podium I ligi zdobyła drużyna ${team} do końca sezonu ${previousYear}?`,
+      answer: String(podium.length), options: choices(String(podium.length), [1, 2, 3, 5, 7, 10, 15, 20].map(String)),
+      explanation: `${team}: ${podium.length} miejsc na podium I ligi w sezonach ${podium.map(row => row.year).join(', ')}.`,
+      sourceHref: `/1-liga/tabela?sezon=${firstYear}`, sourceLabel: `Pierwsze podium: I liga ${firstYear}`,
+    }, {
+      id: `history-${previousYear}-first-podium-${index}`, category: `Historia · do ${previousYear}`,
+      prompt: `W którym roku drużyna ${team} po raz pierwszy znalazła się na podium I ligi MLPN?`,
+      answer: String(firstYear), options: choices(String(firstYear), availableHistory.map(row => String(row.year))),
+      explanation: `Pierwsze miejsce na podium I ligi drużyna ${team} zdobyła w sezonie ${firstYear}.`,
+      sourceHref: `/1-liga/tabela?sezon=${firstYear}`, sourceLabel: `Tabela I ligi ${firstYear}`,
+    }];
+  });
+  return [...historyQuestions.filter(question => Number(question.id.split('-')[1]) < year), ...records];
+}
+
+export const quizQuestions = quizQuestionsAtDate(SIMULATION_DATE);

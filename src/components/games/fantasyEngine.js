@@ -66,7 +66,7 @@ const roundOrder = (round, rounds) => Number.isFinite(Number(round?.round)) && N
 export function normalizeFantasyState(raw, players, rounds) {
   const season = String(rounds[0]?.season || '');
   const ordered = [...rounds].sort((a, b) => roundOrder(a, rounds) - roundOrder(b, rounds));
-  const first = ordered.find(round => round.dataComplete !== false) || ordered[0];
+  const first = ordered.find(round => round.preferred) || ordered.find(round => round.dataComplete !== false) || ordered[0];
   if (!raw || raw.version !== 2 || String(raw.season) !== season) return createFantasyState(first?.id, season);
   const state = createFantasyState('', season);
   for (const round of rounds) {

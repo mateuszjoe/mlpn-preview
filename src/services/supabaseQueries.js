@@ -2,6 +2,7 @@ import { publicSupabase } from '../lib/supabase';
 import { createReadOnlyPreviewFetch, IS_REVIEW_PREVIEW } from '../lib/readOnlyPreview';
 import { fetchPlayerAppearances } from './playerAppearancesService';
 import { reconcilePlayerCareer, RECORDED_STATS_SEASON } from '../lib/playerAppearances';
+import { IS_SIMULATION, SIMULATION_DATE, simulationDateKey } from '../lib/reviewSimulation';
 
 // Drużyny-atrapy (rezerwacje miejsc, pauzy) - filtrowane z wyników
 const PLACEHOLDER_TEAMS = ['przerwa', '-przerwa-', 'xxx', 'wolne miejsce', 'wolne miejsce ii'];
@@ -115,7 +116,7 @@ export async function fetchSeasonConfig(seasonYear) {
   // Zawsze obliczaj z rzeczywistych meczów (season_leagues bywa nieaktualne)
   const { data: matchStats, error: matchStatsError } = await publicSupabase
     .from('v_matches')
-    .select('round, status, match_date, league_code')
+    .select('round, status, match_date, match_time, league_code')
     .eq('season_year', seasonYear);
 
   if (matchStatsError) throw matchStatsError;
@@ -154,27 +155,18 @@ export async function fetchSeasonConfig(seasonYear) {
   }
 
   // ── Oblicz bieżącą kolejkę na podstawie daty ──
-  const today = new Date().toISOString().slice(0, 10);
+  const today = simulationDateKey();
   let currentRound;
 
   if (season.status === 'completed') {
     currentRound = maxCompleted;
   } else {
-    const roundDates = {};
-    for (const m of matchStats) {
-      if (!roundDates[m.round]) roundDates[m.round] = { min: m.match_date, max: m.match_date };
-      if (m.match_date && m.match_date < roundDates[m.round].min) roundDates[m.round].min = m.match_date;
-      if (m.match_date && m.match_date > roundDates[m.round].max) roundDates[m.round].max = m.match_date;
-    }
-
-    currentRound = maxCompleted + 1;
-    for (let r = 1; r <= maxRound; r++) {
-      const rd = roundDates[r];
-      if (rd && rd.max >= today) {
-        currentRound = r;
-        break;
-      }
-    }
+    // A postponed spring match must not move the autumn calendar back to round7.
+    const next = matchStats.filter(match => ['scheduled', 'live'].includes(match.status)
+      && match.match_date && match.match_date >= today)
+      .sort((a, b) => `${a.match_date} ${a.match_time || '23:59'}`.localeCompare(`${b.match_date} ${b.match_time || '23:59'}`)
+        || Number(a.round) - Number(b.round))[0];
+    currentRound = next?.round || maxCompleted + 1;
     currentRound = Math.min(currentRound, maxRound);
   }
 
@@ -1020,6 +1012,7 @@ export async function fetchMatchDetails(matchId) {
 // ============================================================
 
 export async function fetchSeasonSummary(seasonYear) {
+  if (IS_SIMULATION && Number(seasonYear) >= Number(SIMULATION_DATE.slice(0, 4))) return null;
   const { data: season } = await publicSupabase
     .from('seasons')
     .select('id, status')

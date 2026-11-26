@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { TYPER_SCHEDULE_STORAGE_KEY, TYPER_SCHEDULE_CHANGED_EVENT, REVIEW_TYPER_SCHEDULE_STORAGE_KEY, emptyTyperSchedule, cleanTyperSchedule,
   isLocalTyperPreview, isReviewTyperPreview, saveTyperRound } from '../components/games/typerSchedule';
 import reviewSchedule from '../data/reviewTyperSchedule.json';
+import { IS_SIMULATION } from '../lib/reviewSimulation';
 
 export const LOCAL_TYPER_SCHEDULE_URL = '/__local-api/typer-schedule';
 const LOAD_ERROR = 'Nie udało się wczytać wspólnego zestawu typera. Sprawdź, czy lokalny podgląd jest uruchomiony.';
@@ -22,7 +23,7 @@ function readReviewSchedule() {
       return { revision: value.revision, schedule: cleanTyperSchedule(value.schedule) };
     }
   } catch (_) { /* A blocked store still permits playing the bundled pack. Saves report failures. */ }
-  return { revision: 0, schedule: cleanTyperSchedule(reviewSchedule) };
+  return { revision: 0, schedule: IS_SIMULATION ? emptyTyperSchedule() : cleanTyperSchedule(reviewSchedule) };
 }
 
 async function requestSchedule(method = 'GET', value) {

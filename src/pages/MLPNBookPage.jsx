@@ -2,6 +2,7 @@ import { withAppBasePath } from '../lib/appPaths';
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, BookOpen, ChevronDown, Search, Trophy } from 'lucide-react';
 import { mlpnBookData } from '../data/mlpnBookData';
+import { IS_SIMULATION } from '../lib/reviewSimulation';
 import './MLPNBookPage.css';
 
 const TABS = [
@@ -97,7 +98,7 @@ function ClubHistory({ clubs = [] }) {
   const rows = useMemo(() => clubs.filter(club => normalize([club.team, ...(club.sourceNames || [])].join(' ')).includes(normalize(query.trim())))
     .sort((a, b) => (sort === 'seasons' ? b.seasons - a.seasons : b.goalsFor - a.goalsFor) || a.team.localeCompare(b.team, 'pl')), [clubs, query, sort]);
   return <>
-    <div className="mlpn-book-section-heading"><div><span className="mlpn-book-eyebrow">Wszystkie dostępne edycje · 2003–2026</span><h2>Tabela wszech czasów</h2></div><span className="mlpn-book-small-note">Rozwiń klub, aby sprawdzić sezony i dawne nazwy.</span></div>
+    <div className="mlpn-book-section-heading"><div><span className="mlpn-book-eyebrow">Wszystkie dostępne edycje · {IS_SIMULATION ? '2003–2025' : '2003–2026'}</span><h2>Tabela wszech czasów</h2></div><span className="mlpn-book-small-note">Rozwiń klub, aby sprawdzić sezony i dawne nazwy.</span></div>
     <p className="mlpn-book-archive-note">Bramki z końcowych tabel, wraz z wynikami administracyjnymi. Potwierdzone zmiany nazwy łączymy; zespoły rezerw i nieustalone następstwa pozostają osobno. Liczba wpisów nie oznacza liczby odrębnych klubów.</p>
     <div className="mlpn-book-club-filters"><label><span>Szukaj klubu lub dawnej nazwy</span><input aria-label="Szukaj klubu lub dawnej nazwy" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Np. Dziadki, PKKL, Miśko…" /></label><label><span>Sortowanie klubów</span><select aria-label="Sortowanie klubów" value={sort} onChange={event => setSort(event.target.value)}><option value="goals">Najwięcej goli</option><option value="seasons">Najwięcej sezonów</option></select></label></div>
     <div className="mlpn-book-record-list-heading"><span>Pozycje archiwum: <strong>{rows.length}</strong></span><span>Gole i sezony w ligach I–III</span></div>
@@ -169,7 +170,8 @@ export default function MLPNBookPage({ darkMode = false }) {
       <section className="mlpn-book-panel" role="tabpanel" id={`${uid}-panel-${tab}`} aria-labelledby={`${uid}-tab-${tab}`} tabIndex={0}>
         {tab === 'records' && <>
           <div className="mlpn-book-section-heading"><div><span className="mlpn-book-eyebrow">Liczby mówią same za siebie</span><h2>Rekordy i najlepsze wyniki</h2></div><span className="mlpn-book-small-note">Rozwiń rekord, aby zobaczyć szczegóły i źródło.</span></div>
-          <div className="mlpn-book-period" role="group" aria-label="Okres porównania">{[['history','Historia 2003–2026'],['2026','Sezon 2026'],['all','Wszystkie']].map(([value,label]) => <button type="button" key={value} aria-pressed={period === value} onClick={() => { setPeriod(value); setScope('all'); }}>{label}</button>)}</div>
+          <div className="mlpn-book-period" role="group" aria-label="Okres porównania">{(IS_SIMULATION ? [['history', 'Historia 2003–2025']] : [['history','Historia 2003–2026'],['2026','Sezon 2026'],['all','Wszystkie']]).map(([value,label]) => <button type="button" key={value} aria-pressed={period === value} onClick={() => { setPeriod(value); setScope('all'); }}>{label}</button>)}</div>
+          {IS_SIMULATION && <p className="mlpn-book-archive-note">W symulacji Księga obejmuje zakończone sezony do 2025 roku. Sezon 2026 sprawdzisz w tabelach i statystykach lig.</p>}
           {period === 'history' && <p className="mlpn-book-archive-note">Porównujemy dostępne sezony całej historii ligi. Niepełne protokoły i nieustalone rekordy są oznaczone przy wynikach. Pełne zestawienie klubów znajdziesz w zakładce „Kluby”.</p>}
           <div className="mlpn-book-filters">
             <label className="mlpn-book-search"><span>Szukaj w rekordach</span><span className="mlpn-book-search-field"><Search size={17} aria-hidden="true" /><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Zawodnik, drużyna, rekord…" /></span></label>

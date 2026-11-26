@@ -1,10 +1,11 @@
 import { compareFixturesChronologically } from './fixtureChronology';
+import { simulationNow } from './reviewSimulation';
 
 export function normalizeTeamSearch(value) {
   return String(value || '').toLocaleLowerCase('pl').replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
-export function warsawClock(now = new Date()) {
+export function warsawClock(now = simulationNow()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -19,7 +20,7 @@ function belongsToTeam(fixture, team) {
   return fixture.home === team.name || fixture.away === team.name;
 }
 
-export function nextTeamMatch(fixtures, team, season, now = new Date()) {
+export function nextTeamMatch(fixtures, team, season, now = simulationNow()) {
   if (!team?.id) return null;
   const clock = warsawClock(now);
   return (fixtures || []).filter(fixture => {
@@ -47,7 +48,7 @@ export function teamMatchOpponent(fixture, team) {
   return isHome ? fixture.away : fixture.home;
 }
 
-export function teamMatchWhen(fixture, now = new Date()) {
+export function teamMatchWhen(fixture, now = simulationNow()) {
   if (!fixture || fixture.scheduleHidden || !fixture.date) return 'Termin wkrótce';
   const [year, month, day] = String(fixture.date).split('-');
   const currentYear = warsawClock(now).date.slice(0, 4);

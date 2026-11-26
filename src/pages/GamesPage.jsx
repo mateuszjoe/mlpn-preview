@@ -11,6 +11,8 @@ import { selectFantasySeasonRounds, buildFantasySeasonData } from '../lib/fantas
 import { fetchFantasyCatalog } from '../services/fantasyCatalog';
 import { normalizeGameRoute, gamePath } from '../lib/gamesRoutes';
 import { fetchGamesMatchReports } from '../services/gamesRepository';
+import { SIMULATION_DATE, IS_SIMULATION } from '../lib/reviewSimulation';
+import { addUpcomingFantasyRound, buildSimulationTyperSchedule } from '../lib/simulationGamesData';
 import './GamesPage.css';
 
 const GAMES = [
@@ -64,7 +66,13 @@ export default function GamesPage({ darkMode = false, route = 'home', season = 2
   const { schedule, saveRound, storageError: scheduleStorageError, loading: scheduleLoading, error: scheduleError, retry: retrySchedule } = useTyperSchedule();
   const typerReady = dataReady && !scheduleLoading && !scheduleError;
   const typerPool = useMemo(() => dataReady ? buildTyperMatchPool(matches, fixtures, season) : [], [matches, fixtures, season, dataReady]);
-  const typerRounds = useMemo(() => buildOrganizerTyperRounds(schedule, typerPool, season), [schedule, typerPool, season]);
+  const simulationSchedule = useMemo(() => buildSimulationTyperSchedule(typerPool, season, SIMULATION_DATE), [typerPool, season]);
+  const effectiveSchedule = useMemo(() => IS_SIMULATION && !schedule.rounds.length
+    ? simulationSchedule : schedule, [schedule, simulationSchedule]);
+  const typerRounds = useMemo(() => buildOrganizerTyperRounds(effectiveSchedule, typerPool, season), [effectiveSchedule, typerPool, season]);
+  const isSimulatedSeason = IS_SIMULATION && Number(season) === Number(SIMULATION_DATE?.slice(0, 4));
+  const quizRound = simulationSchedule.rounds[0]?.number || 1;
+  const quizRoundNumbers = useMemo(() => Array.from({ length: quizRound }, (_, index) => index + 1), [quizRound]);
   const [organizerOpen, setOrganizerOpen] = useState(false);
   const fantasySource = useMemo(() => selectFantasySeasonRounds(rounds), [rounds]);
   const sourceKey = `${season}|${fantasySource.map(round => `${round.id}:${round.matches.map(match => `${match.id}:${match.homeGoals}:${match.awayGoals}`).join(',')}`).join('|')}|${fixtures.map(match => `${match.id}:${match.status}`).join(',')}`;
@@ -78,7 +86,8 @@ export default function GamesPage({ darkMode = false, route = 'home', season = 2
       fetchGamesMatchReports(fantasySource.flatMap(round => round.matches.map(match => match.id))),
       fetchFantasyCatalog(season),
     ]).then(([reports, catalog]) => {
-        if (!cancelled) setFantasy({ key: sourceKey, status: 'ready', ...buildFantasySeasonData(fantasySource, reports, catalog, season, fixtures) });
+        if (!cancelled) setFantasy({ key: sourceKey, status: 'ready', ...addUpcomingFantasyRound(
+          buildFantasySeasonData(fantasySource, reports, catalog, season, fixtures), fixtures, season, SIMULATION_DATE) });
       }).catch(() => {
         if (!cancelled) setFantasy({ key: sourceKey, status: 'error', players: [], rounds: [] });
       });
@@ -136,9 +145,12 @@ export default function GamesPage({ darkMode = false, route = 'home', season = 2
       {selected === 'typer' && typerReady && isTyperPreview() && <div className="mlpn-games-organizer-link">
         <button type="button" onClick={() => setOrganizerOpen(value => !value)}>{organizerOpen ? 'Wróć do typowania' : 'Panel organizatora — podgląd'}</button>
       </div>}
-      {selected === 'typer' && typerReady && (organizerOpen && isTyperPreview() ? <TyperOrganizer key={season} season={season} pool={typerPool} schedule={schedule}
+      {selected === 'typer' && typerReady && IS_SIMULATION && <p className="mlpn-games-practice-note">Testowy zestaw: 5 najbliższych spotkań · 1 hit.</p>}
+      {selected === 'typer' && typerReady && (organizerOpen && isTyperPreview() ? <TyperOrganizer key={season} season={season} pool={typerPool} schedule={effectiveSchedule}
         onSave={saveRound} onClose={() => setOrganizerOpen(false)} storageError={scheduleStorageError} /> : <TyperGame rounds={typerRounds} />)}
-      {selected === 'quiz' && <QuizGame key={season} season={season} />}
+      {selected === 'quiz' && (!isSimulatedSeason || dataReady) && <QuizGame key={isSimulatedSeason ? `${season}:${quizRound}` : season} season={season}
+        {...(isSimulatedSeason ? { roundNumbers: quizRoundNumbers, currentRound: quizRound } : {})} />}
+      {selected === 'quiz' && isSimulatedSeason && !dataReady && <p className="mlpn-games-loading" role="status">Ładowanie kolejki quizu…</p>}
       {selected === 'fantasy' && (fantasy.key !== sourceKey || fantasy.status === 'idle' || fantasy.status === 'loading') &&
         <div className="mlpn-games-loading" role="status">Ładowanie zawodników i protokołów meczowych…</div>}
       {selected === 'fantasy' && fantasy.key === sourceKey && fantasy.status === 'error' && <div className="mlpn-games-loading" role="alert">

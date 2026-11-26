@@ -22,6 +22,20 @@ nie udostępnia panelu administracyjnego i nie trafia do klienta odczytującego 
 Wybór drużyny zapisuje jedynie preferencję `mlpn_preview_team_id` na własnym koncie.
 Rankingi gier są testowe i nie stanowią wspólnej rywalizacji między przeglądarkami.
 
+## Symulacja sezonu
+
+Podgląd pokazuje początek **1 października 2026 w strefie Europe/Warsaw**.
+Włącza ją `REACT_APP_SIMULATION_DATE=2026-10-01`, wyłącznie razem z
+`REACT_APP_REVIEW_PREVIEW=true`. Usunięcie tej zmiennej i ponowny build przywracają
+bieżące dane. To symulacja z zachowanych protokołów, nie kopia bazy z tamtego dnia.
+
+Wyniki od 1 października są ukryte; tabele i statystyki są przeliczane z wcześniejszych
+meczów. Zakończenie sezonu i końcowe wyróżnienia 2026 nie są pokazywane.
+Księga obejmuje zakończone sezony do 2025. Gry używają osobnego zapisu przeglądarki;
+typer ma edytowalny, testowy zestaw pięciu najbliższych spotkań z jednym hitem.
+Zegar logowania i 60-sekundowe odliczanie quizu nadal działają w czasie rzeczywistym.
+Symulacja nie zapisuje wyników ani statystyk do bazy.
+
 ## Lokalne uruchomienie
 
 1. `npm ci`

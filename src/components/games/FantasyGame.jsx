@@ -135,7 +135,7 @@ export default function FantasyGame({ players = [], rounds = [] }) {
     <div className="mlpn-fantasy-intro"><div><span className="mlpn-fantasy-kicker">Skład na kolejkę</span><h2>Ustaw swoją ósemkę</h2><p>Wybierz formację, kliknij pozycję i dobierz zawodnika.</p></div>
       <details className="mlpn-fantasy-rules"><summary>Zasady i punktacja</summary><p>Budżet 100 mln · 8 zawodników · maksymalnie 3 z jednego klubu. Po zatwierdzeniu składu: do 2 zmian zawodników w każdej kolejce. Przeniesienie do kolejnej kolejki zamyka wcześniejszy skład.</p><p>Pozycje na boisku przypisujesz samodzielnie. Zmiana formacji zachowuje zawodników.</p><ul><li>Udział w meczu +2 · gol +4 · asysta +3</li><li>Żółta kartka −1 · czerwona −3</li><li>Kapitan: punkty ×2, również ujemne</li></ul></details>
     </div>
-    <div className="mlpn-fantasy-selectors"><label>Kolejka<select value={state.roundId} onChange={event => { update(chooseFantasyRound(latestState(), event.target.value, rounds)); setActiveSlot(null); setShowResults(false); }}>{[...rounds].sort((a, b) => (a.round || 0) - (b.round || 0)).map(item => <option key={item.id} value={item.id}>{item.label}{item.dataComplete === false ? ' · niepełne dane' : ''}</option>)}</select></label></div>
+    <div className="mlpn-fantasy-selectors"><label>Kolejka<select value={state.roundId} onChange={event => { update(chooseFantasyRound(latestState(), event.target.value, rounds)); setActiveSlot(null); setShowResults(false); }}>{[...rounds].sort((a, b) => (a.round || 0) - (b.round || 0)).map(item => <option key={item.id} value={item.id}>{item.label}{item.isUpcoming ? ' · nadchodząca' : item.dataComplete === false ? ' · niepełne dane' : ''}</option>)}</select></label></div>
     {storageWarning && <p className="mlpn-fantasy-warning" role="alert">{storageWarning}</p>}
     {entry.finalized && <p className="mlpn-fantasy-locked"><LockKeyhole size={16} />Zamknięta kolejka — podgląd zapisanego składu.</p>}
     <div className="mlpn-fantasy-board">
@@ -164,7 +164,7 @@ export default function FantasyGame({ players = [], rounds = [] }) {
           {entry.confirmed && <button type="button" disabled={!complete || Boolean(validation)} onClick={() => { setShowResults(value => !value); setActiveSlot(null); }}><Trophy size={17} />{showResults ? 'Wróć do składu' : 'Sprawdź punkty'}</button>}
         </div>
         {!entry.confirmed && validation && <p className="mlpn-fantasy-help">{validation}</p>}
-        {!complete && <p className="mlpn-fantasy-help">Trwa uzupełnianie protokołów tej kolejki.</p>}
+        {!complete && <p className="mlpn-fantasy-help">{round?.isUpcoming ? 'Punkty pojawią się po rozegraniu spotkań tej kolejki.' : 'Trwa uzupełnianie protokołów tej kolejki.'}</p>}
         {entry.confirmed && !entry.finalized && <p className="mlpn-fantasy-help">Pozostało zmian: {2 - entry.transfersUsed}. Kliknij zawodnika na boisku, aby go zastąpić.</p>}
         <p className="mlpn-fantasy-feedback" role="status" aria-live="polite">{notice}</p>
       </div>

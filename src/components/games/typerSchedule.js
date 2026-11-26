@@ -1,8 +1,10 @@
 import { scoreValue } from './typerEngine';
+import { gameStorageKey } from './gameStorage';
 
 export const TYPER_SCHEDULE_STORAGE_KEY = 'mlpn-games-typer-schedule-v1';
 export const TYPER_SCHEDULE_CHANGED_EVENT = 'mlpn:local-typer-schedule-changed';
-export const REVIEW_TYPER_SCHEDULE_STORAGE_KEY = 'mlpn-preview:typer-schedule-v1';
+export const REVIEW_TYPER_SCHEDULE_STORAGE_KEY = process.env.REACT_APP_REVIEW_PREVIEW === 'true'
+  ? gameStorageKey('typer-schedule-v1') : 'mlpn-preview:typer-schedule-v1';
 const LEAGUES = { '1st': 'I Liga', '2nd': 'II Liga', '3rd': 'III Liga' };
 const STATUSES = new Set(['scheduled', 'postponed', 'live', 'completed']);
 const STAGES = new Set(['spring', 'autumn']);

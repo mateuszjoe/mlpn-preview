@@ -4,8 +4,10 @@ import allTimeMatches from "./mlpnBookAllTimeMatches.json";
 import allTimeTeams from "./mlpnBookAllTimeTeams.json";
 import allTimePlayers from "./mlpnBookAllTimePlayers.json";
 import { champions, medals, historyRecords, stories, seasons } from "./mlpnBookHistory";
+import { IS_SIMULATION } from '../lib/reviewSimulation';
+import { buildSimulationBook } from '../lib/simulationBook';
 
-export const mlpnBookData = {
+const snapshot = {
   asOf: "2026-11-21",
   records: [
     ...allTimeMatches.records.filter(record => record.group === "matches").map(record => ({ ...record, period: "history" })),
@@ -29,3 +31,5 @@ export const mlpnBookData = {
     { title: "Stan na 21 listopada 2026", text: "To podgląd Księgi z zapisanym zestawieniem danych. Rekordy nie aktualizują się jeszcze automatycznie. Każdy ranking zachowuje własne źródło i definicję." },
   ],
 };
+
+export const mlpnBookData = IS_SIMULATION ? buildSimulationBook(snapshot) : snapshot;

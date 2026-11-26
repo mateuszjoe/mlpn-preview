@@ -2,6 +2,7 @@ import { withAppBasePath } from '../../lib/appPaths';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, CircleHelp, Clock3, Trophy, UserPlus, X } from 'lucide-react';
 import { quizQuestions } from './quizQuestions';
+import { IS_SIMULATION } from '../../lib/reviewSimulation';
 import {
   addQuizPlayer, answerQuiz, emptyQuizState, expireQuiz, getQuizAttempt, mergeQuizStates, parseQuizState,
   QUIZ_DURATION_MS, QUIZ_LENGTH, QUIZ_STORAGE_KEY, quizRanking, quizRoundItems, quizScore, startQuiz,
@@ -156,7 +157,7 @@ export default function QuizGame({ season = 2026, roundNumbers = DEFAULT_ROUNDS,
     {tab === 'ranking' ? <div className="mlpn-quiz-ranking">
       <div className="mlpn-quiz-ranking-heading"><h3>Ranking</h3><label>Zakres rankingu<select aria-label="Zakres rankingu quizu" value={rankingScope} onChange={event => setRankingScope(event.target.value)}><option value="season">Sezon {season}</option><option value="round">Kolejka {number}</option></select></label></div>
       <p className="mlpn-quiz-local-note">Ranking graczy zapisanych w tej przeglądarce.</p>
-      {!seasonComplete && <label className="mlpn-quiz-end-preview"><input type="checkbox" checked={previewSeasonEnd} disabled={Boolean(activeAttempt)} onChange={event => setPreviewSeasonEnd(event.target.checked)} />Podgląd końca sezonu</label>}
+      {!seasonComplete && !IS_SIMULATION && <label className="mlpn-quiz-end-preview"><input type="checkbox" checked={previewSeasonEnd} disabled={Boolean(activeAttempt)} onChange={event => setPreviewSeasonEnd(event.target.checked)} />Podgląd końca sezonu</label>}
       {previewSeasonEnd && !winnerReady && <p className="mlpn-quiz-local-note">Podsumowanie wymaga przynajmniej jednego wyniku i zakończenia trwających prób.</p>}
       {winnerReady && finalists.length > 0 && <div className="mlpn-quiz-winner"><Trophy size={32} /><div><span>{!seasonComplete && 'Podgląd · '}{finalists.length > 1 ? 'Zwycięzcy sezonu' : 'Zwycięzca sezonu'} {season}</span><strong>{finalists.map(row => row.name).join(' · ')}</strong><span>{finalists[0].points} pkt{finalists.length > 1 ? ' · ex aequo' : ''}</span></div></div>}
       {!winnerReady && finalists.length > 0 && rankingScope === 'season' && <p className="mlpn-quiz-leader">{finalists.length > 1 ? 'Liderzy sezonu' : 'Lider sezonu'}: <strong>{finalists.map(row => row.name).join(' · ')}</strong></p>}

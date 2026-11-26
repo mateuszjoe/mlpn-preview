@@ -1,3 +1,5 @@
+import { simulationNow } from './reviewSimulation';
+
 const CLOSED_STATUSES = new Set(['archived', 'completed', 'finished', 'cancelled']);
 
 const calendarDate = value => {
@@ -19,7 +21,7 @@ function warsawDate(now) {
 /** The main entry leads to live play, then the nearest announced tournament,
  * falling back to the latest real archive when neither is available.
  */
-export function chooseFeaturedTournament(catalog, now = new Date()) {
+export function chooseFeaturedTournament(catalog, now = simulationNow()) {
   const today = warsawDate(now);
   if (!today || !Array.isArray(catalog)) return null;
   const real = catalog.filter(tournament => tournament &&

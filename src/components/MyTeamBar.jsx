@@ -2,6 +2,8 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, Shield, X } from 'lucide-react';
 import { withAppBasePath } from '../lib/appPaths';
 import { nextTeamMatch, normalizeTeamSearch, teamMatchOpponent, teamMatchWhen } from '../lib/myTeam';
+import { IS_SIMULATION, simulationNow } from '../lib/reviewSimulation';
+import { resolvePreferredTeamLogo } from '../lib/teamLogos';
 import './MyTeamBar.css';
 
 const leagues = { '1st': 'I Liga', '2nd': 'II Liga', '3rd': 'III Liga' };
@@ -11,10 +13,20 @@ const follow = (event, callback, value) => {
   callback(value);
 };
 
+function TeamCrest({ team }) {
+  const logo = resolvePreferredTeamLogo(team.name, team.logoUrl);
+  const [failedSource, setFailedSource] = useState(null);
+  return <span className="mlpn-my-team__crest" aria-hidden="true">
+    {logo && logo !== failedSource
+      ? <img src={logo} alt="" onError={() => setFailedSource(logo)} />
+      : <Shield size={24} className="mlpn-my-team__symbol" />}
+  </span>;
+}
+
 export default function MyTeamBar({ teams = [], fixtures = [], teamId, season, onTeamChange, onOpenMatch, onOpenTeam, darkMode = false, loading = false, saving = false, error = '', now }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [clock, setClock] = useState(() => new Date());
+  const [clock, setClock] = useState(simulationNow);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const inputRef = useRef(null);
@@ -29,8 +41,8 @@ export default function MyTeamBar({ teams = [], fixtures = [], teamId, season, o
   }, [teams, query]);
 
   useEffect(() => {
-    if (now) return undefined;
-    const update = () => setClock(new Date());
+    if (now || IS_SIMULATION) return undefined;
+    const update = () => setClock(simulationNow());
     const timer = window.setInterval(update, 30000);
     document.addEventListener('visibilitychange', update);
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', update); };
@@ -64,10 +76,11 @@ export default function MyTeamBar({ teams = [], fixtures = [], teamId, season, o
       if (event.key === 'ArrowUp') moveFocus(event, -1);
     }}>
     <div className="mlpn-my-team__summary">
-      <Shield size={15} aria-hidden="true" className="mlpn-my-team__symbol" />
       {selectedTeam ? <>
         <a className="mlpn-my-team__name" href={withAppBasePath(`/druzyna/${encodeURIComponent(selectedTeam.name)}${season ? `?sezon=${season}` : ''}`)}
-          title={`Twoja drużyna: ${selectedTeam.name}`} onClick={event => follow(event, onOpenTeam, selectedTeam.name)}>{selectedTeam.name}</a>
+          title={`Twoja drużyna: ${selectedTeam.name}`} onClick={event => follow(event, onOpenTeam, selectedTeam.name)}>
+          <TeamCrest key={selectedTeam.id} team={selectedTeam} /><span>{selectedTeam.name}</span>
+        </a>
         {loading ? <span className="mlpn-my-team__muted">Ładowanie terminarza…</span> : nextMatch ?
           <a className="mlpn-my-team__match" href={withAppBasePath(`/mecz/${encodeURIComponent(nextMatch.id)}${season ? `?sezon=${season}` : ''}`)}
             onClick={event => follow(event, onOpenMatch, nextMatch.id)}>
@@ -75,7 +88,7 @@ export default function MyTeamBar({ teams = [], fixtures = [], teamId, season, o
             <span className="mlpn-my-team__opponent">z {teamMatchOpponent(nextMatch, selectedTeam)}</span>
             <span className="mlpn-my-team__when">{teamMatchWhen(nextMatch, currentTime)}</span>
           </a> : !error && <span className="mlpn-my-team__muted">Kolejny mecz nie jest jeszcze zaplanowany.</span>}
-      </> : <span className="mlpn-my-team__muted">Twoja drużyna</span>}
+      </> : <><Shield size={24} aria-hidden="true" className="mlpn-my-team__symbol" /><span className="mlpn-my-team__muted">Twoja drużyna</span></>}
     </div>
     <button ref={triggerRef} type="button" className="mlpn-my-team__choose" aria-expanded={open} aria-controls={panelId}
       aria-label={selectedTeam ? 'Zmień swoją drużynę' : 'Wybierz swoją drużynę'} disabled={saving}
@@ -90,6 +103,7 @@ export default function MyTeamBar({ teams = [], fixtures = [], teamId, season, o
         {loading ? <p>Ładowanie drużyn…</p> : !filteredTeams.length ? !error && <p>{query ? 'Nie znaleziono drużyny.' : 'Brak drużyn w aktualnym sezonie.'}</p> : filteredTeams.map(team =>
           <button type="button" key={team.id} className={`mlpn-my-team__option${String(team.id) === String(teamId) ? ' is-selected' : ''}`} disabled={saving}
             aria-pressed={String(team.id) === String(teamId)} onClick={() => choose(team.id)}>
+            <TeamCrest team={team} />
             <span className="mlpn-my-team__team-label"><span>{team.name}</span><small>{leagues[team.league] || team.league || ''}</small></span>
             {String(team.id) === String(teamId) && <Check size={16} aria-hidden="true" />}
           </button>)}
