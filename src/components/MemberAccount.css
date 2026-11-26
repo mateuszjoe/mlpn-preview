@@ -1,0 +1,26 @@
+.mlpn-member-account-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 44px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: #ffffff08;
+  color: #fff;
+}
+.mlpn-member-account-trigger:hover { background: #ffffff18; }
+.mlpn-member-account-dot { position: absolute; right: 6px; bottom: 8px; width: 6px; height: 6px; border-radius: 50%; background: #6ee7b7; }
+.mlpn-match-dialog.mlpn-member-dialog { max-width: 440px; }
+.mlpn-member-account-content { display: grid; gap: 14px; padding: 4px; }
+.mlpn-member-account-content p { margin: 0; font-size: 13px; line-height: 1.6; }
+.mlpn-member-account-name { font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.mlpn-member-account-email { overflow-wrap: anywhere; opacity: .8; }
+.mlpn-member-provider { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; width: 100%; padding: 12px; border: 1px solid #d2dbe7; border-radius: 10px; background: #fff; color: #193152; font-size: 14px; font-weight: 600; }
+.mlpn-member-provider:hover:not(:disabled) { background: #edf3fb; }
+.mlpn-member-provider--facebook { background: #1877f2; color: #fff; border-color: #1877f2; }
+.mlpn-member-provider--facebook:hover:not(:disabled) { background: #1067d8; }
+.mlpn-member-provider:disabled { opacity: .5; cursor: not-allowed; }
+.mlpn-member-error { color: #b91c1c; }
+.is-dark .mlpn-member-error { color: #fda4af; }

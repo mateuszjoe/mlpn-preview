@@ -44,6 +44,8 @@ jobs:
           REACT_APP_REVIEW_PREVIEW: true
           REACT_APP_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
           REACT_APP_SUPABASE_ANON_KEY: ${{ secrets.REACT_APP_SUPABASE_ANON_KEY }}
+          REACT_APP_MEMBER_SUPABASE_URL: ${{ secrets.REACT_APP_MEMBER_SUPABASE_URL }}
+          REACT_APP_MEMBER_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.REACT_APP_MEMBER_SUPABASE_PUBLISHABLE_KEY }}
       - run: test ! -e build/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:

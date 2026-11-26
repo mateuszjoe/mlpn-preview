@@ -1,0 +1,31 @@
+.mlpn-active-search { position: relative; width: 220px; max-width: 100%; min-width: 0; color: #1c304c; }
+.mlpn-active-search__field { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 10px; border: 1px solid #ffffff40; border-radius: 10px; color: #d7e5f4; background: #ffffff0d; }
+.mlpn-active-search.is-surface .mlpn-active-search__field { border-color: #cdd9e8; color: #425775; background: #ffffffb3; }
+.mlpn-active-search.is-surface.is-dark .mlpn-active-search__field { border-color: #42546d; color: #d7e5f4; background: #ffffff08; }
+.mlpn-active-search__field:focus-within { border-color: #f1d17c; box-shadow: 0 0 0 2px #f1d17c22; }
+.mlpn-active-search.is-surface .mlpn-active-search__field:focus-within { border-color: #b89035; box-shadow: 0 0 0 2px #d5b56222; }
+.mlpn-active-search__field > svg { flex: none; }
+.mlpn-active-search__field input { min-width: 0; width: 100%; padding: 8px 0; border: 0; outline: 0; border-radius: 0; box-shadow: none; color: inherit; background: transparent; font: inherit; font-size: 12px; line-height: 1.4; }
+.mlpn-active-search__field input::placeholder { color: inherit; opacity: .8; }
+.mlpn-active-search__field input::-webkit-search-cancel-button { display: none; }
+.mlpn-active-search .mlpn-active-search__clear { flex: none; display: grid; place-items: center; width: 28px; height: 30px; border: 0; padding: 0; border-radius: 5px; color: inherit; background: transparent; cursor: pointer; }
+.mlpn-active-search__panel { position: absolute; z-index: 65; top: calc(100% + 8px); right: 0; width: min(380px, calc(100vw - 24px)); max-height: min(480px, 65dvh); overflow-y: auto; overscroll-behavior: contain; border: 1px solid #d5dfec; border-radius: 12px; background: #fff; color: #1c304c; box-shadow: 0 16px 40px #0a1f3e33; }
+.mlpn-active-search__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 11px 13px; border-bottom: 1px solid #e1e8f1; font-size: 11px; font-weight: 700; }
+.mlpn-active-search__heading span { color: #66778f; font-weight: 400; }
+.mlpn-active-search .mlpn-active-search__results { list-style: none; margin: 0; padding: 4px; }
+.mlpn-active-search .mlpn-active-search__result { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 9px; border-radius: 7px; text-align: left; color: inherit; text-decoration: none; }
+.mlpn-active-search__result > svg { flex: none; color: #70819a; }
+.mlpn-active-search__result > span { min-width: 0; }
+.mlpn-active-search__result strong { display: block; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.mlpn-active-search__result small { display: block; margin-top: 2px; color: #65768d; font-size: 10px; overflow-wrap: anywhere; }
+.mlpn-active-search__result:hover, .mlpn-active-search__result[aria-selected="true"] { background: #edf3fa; }
+.mlpn-active-search__status { margin: 0; padding: 18px 13px; font-size: 12px; line-height: 1.5; color: #65768d; }
+.mlpn-active-search__status button { display: block; margin-top: 8px; border: 0; padding: 6px 0; background: transparent; color: #1b5ba3; text-decoration: underline; font: inherit; cursor: pointer; }
+.mlpn-active-search .mlpn-active-search__more { width: 100%; min-height: 44px; padding: 10px; border: 0; border-top: 1px solid #e1e8f1; border-radius: 0 0 12px 12px; background: #f5f8fc; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
+.mlpn-active-search a:focus-visible, .mlpn-active-search button:focus-visible { outline: 2px solid #d7ad45; outline-offset: -2px; }
+.mlpn-active-search.is-dark .mlpn-active-search__panel { border-color: #33445c; background: #142137; color: #edf3fc; }
+.mlpn-active-search.is-dark .mlpn-active-search__heading, .mlpn-active-search.is-dark .mlpn-active-search__more { border-color: #33445c; }
+.mlpn-active-search.is-dark .mlpn-active-search__result small, .mlpn-active-search.is-dark .mlpn-active-search__status, .mlpn-active-search.is-dark .mlpn-active-search__heading span, .mlpn-active-search.is-dark .mlpn-active-search__result > svg { color: #a7b8d1; }
+.mlpn-active-search.is-dark .mlpn-active-search__result:hover, .mlpn-active-search.is-dark .mlpn-active-search__result[aria-selected="true"], .mlpn-active-search.is-dark .mlpn-active-search__more { background: #23364f; }
+.mlpn-active-search.is-dark .mlpn-active-search__status button { color: #b8d6ff; }
+@media (max-width: 767px) { .mlpn-active-search { width: 100%; } .mlpn-active-search__field { min-height: 40px; } .mlpn-active-search__field input { font-size: 16px; } .mlpn-active-search__panel { width: 100%; } }

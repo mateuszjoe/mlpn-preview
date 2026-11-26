@@ -11,9 +11,15 @@ oraz repozytorium **mateuszjoe/mlpn-website** pozostają niezależne.
 - Układ strony, ligi, mecze, profile, turnieje i Księgę MLPN.
 - Typera, Fantasy i Quiz w trybie testowym; postęp zapisuje się w przeglądarce.
 - Widok mobilny, nawigację i hiperłącza.
+- Szczegóły ostatnich i nadchodzących meczów w oknie na profilu drużyny.
+- Wyszukiwanie zawodników i drużyn zgłoszonych do aktualnego sezonu.
+- Wybór swojej drużyny i pasek najbliższego meczu po zalogowaniu.
 
-Dane ligi są odczytywane publicznie. Podgląd nie pozwala zalogować się do
-produkcyjnych kont ani zapisać zmian do bazy, wysłać formularza lub zmienić wyników.
+Dane ligi są odczytywane publicznie. Podgląd nie pozwala zapisać zmian do tabel ligi,
+wysłać formularza lub zmienić wyników. Logowanie Google/Facebook może używać
+istniejących kont MLPN, ale sesja ma oddzielny klucz `mlpn-preview:member-auth`,
+nie udostępnia panelu administracyjnego i nie trafia do klienta odczytującego dane ligi.
+Wybór drużyny zapisuje jedynie preferencję `mlpn_preview_team_id` na własnym koncie.
 Rankingi gier są testowe i nie stanowią wspólnej rywalizacji między przeglądarkami.
 
 ## Lokalne uruchomienie
@@ -38,3 +44,19 @@ konfiguracji wdrożenia ze starego projektu. Ten projekt nie posiada jego histor
 zdalnego repozytorium, sekretów administracyjnych ani automatyzacji operacyjnych.
 
 Strona ma `noindex`. Jej adres można przesyłać do oceny, ale nie jest chroniony hasłem.
+
+## Uruchomienie logowania
+
+Google i Facebook są już skonfigurowane w projekcie Supabase MLPN. Do użycia ich
+w podglądzie trzeba dopisać dokładny adres w Authentication → URL Configuration →
+Redirect URLs: `https://mateuszjoe.github.io/mlpn-preview/auth/callback`.
+Zachowaj obecny Site URL oraz wszystkie dotychczasowe adresy powrotu.
+
+Po weryfikacji powrotu OAuth ustaw w sekretach **tego repozytorium**
+`REACT_APP_MEMBER_SUPABASE_URL` oraz `REACT_APP_MEMBER_SUPABASE_PUBLISHABLE_KEY`
+(wyłącznie publiczny klucz `sb_publishable_…`) i uruchom workflow podglądu.
+Bez tej konfiguracji przyciski logowania pozostają nieaktywne i pokazują informację
+o niedostępności. Nie wpisuj sekretów aplikacji Google/Facebook do kodu ani zmiennych Reacta.
+
+Do lokalnego logowania można oddzielnie dopisać dokładny adres
+`http://127.0.0.1:4198/mlpn-preview/auth/callback`. Bez wildcardów dla całej domeny GitHub Pages.

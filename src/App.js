@@ -39,6 +39,9 @@ import LeagueSeasonSummary from "./components/LeagueSeasonSummary";
 import SeasonHonoursCarousel from "./components/SeasonHonoursCarousel";
 import MainNavigation, { MobileNavigation } from "./components/MainNavigation";
 import MatchParticipants, { PlayerProfileLink } from "./components/MatchParticipants";
+import MatchDetailsDialog from "./components/MatchDetailsDialog";
+import MemberAccount from "./components/MemberAccount";
+import MemberToolbar from "./components/MemberToolbar";
 import { buildMatchParticipants } from "./lib/matchParticipants";
 import { normalizeGameRoute, gamePath } from "./lib/gamesRoutes";
 import { logoByTeam, resolvePreferredTeamLogo } from "./lib/teamLogos";
@@ -4608,6 +4611,9 @@ function AppLoadingScreen({ darkMode, sponsor }) {
    ========================================= */
 export default function App() {
   const { user, hasAdminAccess, signOut } = useAuth();
+  const isReviewPreview = process.env.REACT_APP_REVIEW_PREVIEW === 'true';
+  const [memberAccountOpen, setMemberAccountOpen] = useState(false);
+  const openMemberAccount = React.useCallback(() => setMemberAccountOpen(true), []);
   const isApplyingRouteRef = useRef(false);
   const routeReadyRef = useRef(false);
   const historyIndexRef = useRef(0);
@@ -5767,6 +5773,7 @@ export default function App() {
           stats={stats}
           playersByTeam={playersByTeam}
           currentSeason={currentSeason}
+          goToLeague={goToLeague}
         />
       );
     }
@@ -5775,7 +5782,7 @@ export default function App() {
 
     // admin context
     if (activeContext === "admin") {
-      if (process.env.REACT_APP_REVIEW_PREVIEW === "true") return <Card darkMode={darkMode}><h1 className="text-2xl font-bold">Wersja do oceny</h1><p className="my-4">Logowanie i panel administracyjny są wyłączone w tym podglądzie. Gry możesz testować bez konta.</p><a href={withAppBasePath("/gry")} className="font-bold underline">Przejdź do gier MLPN</a></Card>;
+      if (process.env.REACT_APP_REVIEW_PREVIEW === "true") return <Card darkMode={darkMode}><h1 className="text-2xl font-bold">Wersja do oceny</h1><p className="my-4">Panel administracyjny jest wyłączony w tym podglądzie. Gry możesz testować bez konta.</p><a href={withAppBasePath("/gry")} className="font-bold underline">Przejdź do gier MLPN</a></Card>;
       return (
         <AdminPanel
           darkMode={darkMode}
@@ -6203,7 +6210,7 @@ export default function App() {
                 <Settings size={16} />
               </button>
             )}
-            {user ? (
+            {!isReviewPreview && (user ? (
               <button
                 onClick={handleUserSignOut}
                 className={classNames(
@@ -6233,8 +6240,11 @@ export default function App() {
               >
                 <LogIn size={16} />
               </button>
-            )}
+            ))}
           </div>
+
+          {isReviewPreview && <MemberAccount darkMode={darkMode} open={memberAccountOpen}
+            onOpen={openMemberAccount} onClose={() => setMemberAccountOpen(false)} />}
 
           {/* Dark mode toggle */}
           <button
@@ -6362,7 +6372,10 @@ export default function App() {
                 </button>
               ) : (
                 <button
-                  onClick={() => navigateToContext("admin", "dashboard", true)}
+                  onClick={() => {
+                    if (isReviewPreview) { setMobileMenuOpen(false); openMemberAccount(); }
+                    else navigateToContext("admin", "dashboard", true);
+                  }}
                   className={classNames(
                     "w-full text-left px-3 py-3 rounded-xl flex items-center gap-2",
                     activeContext === "admin"
@@ -6371,7 +6384,7 @@ export default function App() {
                   )}
                 >
                   <LogIn size={14} />
-                  Zaloguj się
+                  {isReviewPreview ? 'Twoje konto' : 'Zaloguj się'}
                 </button>
               )}
             </div>
@@ -6454,6 +6467,16 @@ export default function App() {
 
         {/* CONTENT */}
         <main className="flex-1 w-full min-w-0 max-w-full overflow-x-hidden p-3 sm:p-4 md:p-6 md:ml-56 md:max-w-[1600px] mx-auto">
+          {isReviewPreview && <MemberToolbar activeSeason={defaultSeason} viewedSeason={loadedSeason}
+            fixtures={fixtures} darkMode={darkMode} onOpenAccount={openMemberAccount}
+            onSearchSelect={result => {
+              setCurrentSeason(result.season);
+              if (result.leagueCode) setActiveContext(result.leagueCode);
+              if (result.type === 'player') openPlayer(result.id); else openTeam(result.name);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenTeam={team => { setCurrentSeason(defaultSeason); openTeam(team); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            onOpenMatch={id => { setCurrentSeason(defaultSeason); openMatchPage(id); }} />}
           {dataRefreshError && (
             <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
               <span>Nie udało się odświeżyć danych. Wyświetlamy ostatnio pobrane wyniki.</span>
@@ -10453,7 +10476,7 @@ function MatchDetails({ darkMode, match, onBack, openTeam, openPlayer, goToLeagu
     />
   </div>;
 }
-function TeamProfile({
+export function TeamProfile({
   darkMode,
   team,
   leagueId,
@@ -10468,6 +10491,7 @@ function TeamProfile({
   stats,
   playersByTeam,
   currentSeason,
+  goToLeague,
 }) {
   const leagueName = ({ "1st": "I Liga", "2nd": "II Liga", "3rd": "III Liga" }[leagueId] || leagueId);
 
@@ -10477,6 +10501,7 @@ function TeamProfile({
   const [rosterLoading, setRosterLoading] = useState(true);
   const [showFullSchedule, setShowFullSchedule] = useState(false);
   const [expandedMatchId, setExpandedMatchId] = useState(null);
+  const [matchPreviewId, setMatchPreviewId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -10497,6 +10522,7 @@ function TeamProfile({
 
   useEffect(() => {
     setExpandedMatchId(null);
+    setMatchPreviewId(null);
   }, [team, currentSeason]);
 
   const positionNames = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
@@ -10526,6 +10552,18 @@ function TeamProfile({
     [teamSchedule]
   );
   const nextMatchId = upcomingSchedule[0]?.id || null;
+  const previewMatch = teamSchedule.find(item => item.id === matchPreviewId);
+  const previewFixture = fixtures.find(item => item.id === matchPreviewId);
+  const previewMatchHref = item => withAppBasePath(`/mecz/${encodeURIComponent(item.id)}?sezon=${currentSeason}`);
+  const showMatchPreview = (event, matchId) => {
+    if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setMatchPreviewId(matchId);
+  };
+  const navigateFromMatchPreview = (navigate, ...args) => {
+    setMatchPreviewId(null);
+    navigate?.(...args);
+  };
 
   const getSchedulePhase = (item) => {
     if (item.played) return "played";
@@ -10882,14 +10920,16 @@ function TeamProfile({
 
         <Card darkMode={darkMode}>
           <button
+            type="button"
             onClick={() => setShowFullSchedule((prev) => !prev)}
+            aria-expanded={showFullSchedule}
             className="w-full text-left"
           >
             <div className="flex items-center justify-between gap-3 mb-3">
               <div>
                 <div className="font-extrabold">Terminarz</div>
                 <div className={classNames("text-xs mt-0.5", darkMode ? "text-gray-400" : "text-gray-600")}>
-                  5 ostatnich i 5 najbliższych spotkań. Kliknij, aby {showFullSchedule ? "zwinąć" : "otworzyć"} pełny terminarz sezonu.
+                  5 ostatnich i 5 najbliższych spotkań.
                 </div>
               </div>
               <div
@@ -10901,6 +10941,7 @@ function TeamProfile({
                 {showFullSchedule ? "Zwiń" : "Otwórz"}
               </div>
             </div>
+          </button>
 
             {teamSchedule.length === 0 ? (
               <div className={darkMode ? "text-gray-400" : "text-gray-600"}>
@@ -10922,10 +10963,14 @@ function TeamProfile({
                   ) : (
                     <div className="space-y-2">
                       {recentSchedule.map((item) => (
-                        <div
+                        <a
                           key={item.id}
+                          href={previewMatchHref(item)}
+                          aria-haspopup="dialog"
+                          aria-label={`Szczegóły meczu: ${displayTeamName(item.home)} — ${displayTeamName(item.away)}`}
+                          onClick={event => showMatchPreview(event, item.id)}
                           className={classNames(
-                            "grid grid-cols-[64px_minmax(0,1fr)_auto] gap-2 items-center rounded-lg border px-2 py-1.5 text-sm",
+                            "mlpn-team-match-preview-link grid w-full min-h-[44px] grid-cols-[64px_minmax(0,1fr)_auto] gap-2 items-center rounded-lg border px-2 py-1.5 text-sm text-left no-underline hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
                             schedulePhaseClasses(item, true)
                           )}
                         >
@@ -10934,7 +10979,7 @@ function TeamProfile({
                           </span>
                           <span className="font-bold truncate">{displayTeamName(item.opponent)}</span>
                           <span className="font-black tabular-nums">{formatTeamScore(item.homeGoals, item.awayGoals)}</span>
-                        </div>
+                        </a>
                       ))}
                     </div>
                   )}
@@ -10954,10 +10999,14 @@ function TeamProfile({
                   ) : (
                     <div className="space-y-2">
                       {upcomingSchedule.map((item) => (
-                        <div
+                        <a
                           key={item.id}
+                          href={previewMatchHref(item)}
+                          aria-haspopup="dialog"
+                          aria-label={`Szczegóły meczu: ${displayTeamName(item.home)} — ${displayTeamName(item.away)}`}
+                          onClick={event => showMatchPreview(event, item.id)}
                           className={classNames(
-                            "grid grid-cols-[74px_minmax(0,1fr)_auto] gap-2 items-center rounded-lg border px-2 py-1.5 text-sm",
+                            "mlpn-team-match-preview-link grid w-full min-h-[44px] grid-cols-[74px_minmax(0,1fr)_auto] gap-2 items-center rounded-lg border px-2 py-1.5 text-sm text-left no-underline hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
                             schedulePhaseClasses(item, true)
                           )}
                         >
@@ -10966,16 +11015,34 @@ function TeamProfile({
                           </span>
                           <span className="font-bold truncate">{displayTeamName(item.opponent)}</span>
                           <span className="font-black text-xs tabular-nums">{scheduleStatusLabel(item)}</span>
-                        </div>
+                        </a>
                       ))}
                     </div>
                   )}
                 </div>
               </div>
             )}
-          </button>
         </Card>
       </div>
+
+      {previewMatch && <MatchDetailsDialog darkMode={darkMode} title="Szczegóły meczu" onClose={() => setMatchPreviewId(null)}>
+        {previewMatch.match ? <MatchDetails
+          darkMode={darkMode} match={previewMatch.match}
+          openTeam={target => navigateFromMatchPreview(openTeam, target)}
+          openPlayer={target => navigateFromMatchPreview(openPlayer, target)}
+          goToLeague={target => navigateFromMatchPreview(goToLeague, target)}
+          openGallery={target => navigateFromMatchPreview(openGallery, target)}
+        /> : isLiveFixture(previewFixture || previewMatch) ? <LiveMatchDetails
+          darkMode={darkMode} fixture={previewFixture || previewMatch}
+          openTeam={target => navigateFromMatchPreview(openTeam, target)}
+          openPlayer={target => navigateFromMatchPreview(openPlayer, target)}
+        /> : <UpcomingMatchDetails
+          darkMode={darkMode} fixture={previewFixture || previewMatch}
+          stats={stats} matches={matches} playersByTeam={playersByTeam}
+          openTeam={target => navigateFromMatchPreview(openTeam, target)}
+          openPlayer={target => navigateFromMatchPreview(openPlayer, target)}
+        />}
+      </MatchDetailsDialog>}
 
       {showFullSchedule && (
         <Card darkMode={darkMode}>
@@ -17195,9 +17262,9 @@ function UpcomingMatchDetails({
     const cap = captainOf(team);
 
     return (
-      <Card darkMode={darkMode} className="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <Card darkMode={darkMode} className="min-w-0 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 max-w-full">
             <TeamLogo
               team={team}
               darkMode={darkMode}
@@ -17223,7 +17290,7 @@ function UpcomingMatchDetails({
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             {formOf(team).length ? (
               formOf(team).map((item, i) => (
                 <FormDot
@@ -17317,26 +17384,26 @@ function UpcomingMatchDetails({
       )}
 
       <Card darkMode={darkMode}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,110px)_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-3">
+          <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-row sm:justify-start">
             <TeamLogo
               team={home}
               darkMode={darkMode}
-              size={56}
+              size={48}
               onClick={() => openTeam(home)}
             />
-            <div className="font-extrabold text-lg">
+            <div className="min-w-0 max-w-full break-words text-center font-extrabold text-sm sm:text-left sm:text-lg">
               <TeamLink
                 team={displayTeamName(home)}
                 onClick={() => openTeam(home)}
-                className="e3d-link"
+                className="e3d-link max-w-full !whitespace-normal break-words"
               />
             </div>
           </div>
 
           <div
             className={classNames(
-              "px-5 py-2 rounded-2xl border font-black text-sm e3d-pill",
+              "min-w-0 px-2 py-2 sm:px-5 rounded-2xl border font-black text-center text-xs sm:text-sm e3d-pill",
               darkMode
                 ? "bg-white/5 border-white/10"
                 : "bg-black/5 border-black/10"
@@ -17347,20 +17414,20 @@ function UpcomingMatchDetails({
               : [fixture.date || "Termin do ustalenia", fixture.time || ""].filter(Boolean).join(" ")}
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="font-extrabold text-lg text-right">
-              <TeamLink
-                team={displayTeamName(away)}
-                onClick={() => openTeam(away)}
-                className="e3d-link"
-              />
-            </div>
+          <div className="flex min-w-0 flex-col items-center gap-2 sm:flex-row-reverse sm:justify-start">
             <TeamLogo
               team={away}
               darkMode={darkMode}
-              size={56}
+              size={48}
               onClick={() => openTeam(away)}
             />
+            <div className="min-w-0 max-w-full break-words text-center font-extrabold text-sm sm:text-right sm:text-lg">
+              <TeamLink
+                team={displayTeamName(away)}
+                onClick={() => openTeam(away)}
+                className="e3d-link max-w-full !whitespace-normal break-words"
+              />
+            </div>
           </div>
         </div>
 
@@ -17382,7 +17449,7 @@ function UpcomingMatchDetails({
         </div>
       </Card>
 
-      <div className="grid lg:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {renderTeamBox(home)}
         {renderTeamBox(away)}
       </div>

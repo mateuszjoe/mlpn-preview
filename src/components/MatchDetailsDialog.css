@@ -1,0 +1,75 @@
+.mlpn-match-dialog {
+  --match-dialog-paper: #f6f9fd;
+  --match-dialog-ink: #172b49;
+  --match-dialog-line: #dbe3ef;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1100px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--match-dialog-line);
+  border-radius: 18px;
+  background: var(--match-dialog-paper);
+  color: var(--match-dialog-ink);
+  box-shadow: 0 24px 80px #06172e66;
+  overflow: hidden;
+}
+.mlpn-match-dialog[open] { display: flex; flex-direction: column; }
+.mlpn-match-dialog.is-dark {
+  --match-dialog-paper: #141c2e;
+  --match-dialog-ink: #edf3fd;
+  --match-dialog-line: #ffffff26;
+}
+.mlpn-match-dialog::backdrop { background: #071526b8; backdrop-filter: blur(3px); }
+.mlpn-match-dialog-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--match-dialog-line);
+  background: var(--match-dialog-paper);
+}
+.mlpn-match-dialog-header h2 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--mlpn-display-font, 'Barlow Condensed', sans-serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.mlpn-match-dialog .mlpn-match-dialog-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--match-dialog-line);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--match-dialog-ink);
+  cursor: pointer;
+}
+.mlpn-match-dialog .mlpn-match-dialog-close:hover { background: #7589aa1a; }
+.mlpn-match-dialog :focus-visible { outline: 3px solid #d5b14d; outline-offset: 2px; }
+.mlpn-match-dialog-body {
+  min-width: 0;
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 480px) {
+  .mlpn-match-dialog { width: calc(100% - 16px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); border-radius: 14px; }
+  .mlpn-match-dialog-header { gap: 8px; padding: 8px 10px; }
+  .mlpn-match-dialog-header h2 { font-size: 24px; }
+  .mlpn-match-dialog-body { padding: 10px; scrollbar-gutter: auto; }
+}
