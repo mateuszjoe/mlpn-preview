@@ -31,19 +31,18 @@ oraz API danych ligi. Bucket utworzono migracją `add_isolated_mlpn_preview_avat
 publikacja frontendu nie wykonuje migracji.
 Rankingi gier są testowe i nie stanowią wspólnej rywalizacji między przeglądarkami.
 
-## Symulacja sezonu
+## Aktualne dane
 
-Podgląd pokazuje początek **1 października 2026 w strefie Europe/Warsaw**.
-Włącza ją `REACT_APP_SIMULATION_DATE=2026-10-01`, wyłącznie razem z
-`REACT_APP_REVIEW_PREVIEW=true`. Usunięcie tej zmiennej i ponowny build przywracają
-bieżące dane. To symulacja z zachowanych protokołów, nie kopia bazy z tamtego dnia.
+Opublikowany podgląd odczytuje bieżące dane ligi z Supabase i korzysta z aktualnej
+daty. Pokazuje również wyniki po 1 października 2026, końcowe tabele, statystyki
+i wyróżnienia sezonu. Księga uwzględnia także sezon 2026.
+`REACT_APP_SIMULATION_DATE` pozostaje puste w konfiguracji publikacji i w `.env.example`.
+Nie trzeba kopiować ani zmieniać bazy danych.
 
-Wyniki od 1 października są ukryte; tabele i statystyki są przeliczane z wcześniejszych
-meczów. Zakończenie sezonu i końcowe wyróżnienia 2026 nie są pokazywane.
-Księga obejmuje zakończone sezony do 2025. Gry używają osobnego zapisu przeglądarki;
-typer ma edytowalny, testowy zestaw pięciu najbliższych spotkań z jednym hitem.
-Zegar logowania i 60-sekundowe odliczanie quizu nadal działają w czasie rzeczywistym.
-Symulacja nie zapisuje wyników ani statystyk do bazy.
+Symulację początku 1 października 2026 można nadal uruchomić do lokalnych testów,
+ustawiając `REACT_APP_SIMULATION_DATE=2026-10-01` razem z
+`REACT_APP_REVIEW_PREVIEW=true`. Wymaga to ponownego uruchomienia lub zbudowania
+aplikacji. Symulacja nie zapisuje wyników ani statystyk do bazy.
 
 ## Lokalne uruchomienie
 
