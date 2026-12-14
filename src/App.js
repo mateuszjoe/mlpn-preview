@@ -48,6 +48,7 @@ import { isMissingMatchResult } from "./components/MatchTimelineParts";
 import MemberAccount from "./components/MemberAccount";
 import MemberToolbar from "./components/MemberToolbar";
 import WhatsNewDialog, { WhatsNewPage, useWhatsNewAnnouncement } from "./components/WhatsNew";
+import AndroidInstallPrompt, { AndroidDownload, isAndroidBrowser } from "./components/AndroidInstall";
 import { buildMatchParticipants } from "./lib/matchParticipants";
 import { normalizeGameRoute, gamePath } from "./lib/gamesRoutes";
 import { logoByTeam, resolvePreferredTeamLogo } from "./lib/teamLogos";
@@ -3243,6 +3244,7 @@ function InfoPage({ darkMode, activeTab = "about", setActiveTab, sponsors = [], 
   return (
     <Card darkMode={darkMode} className="p-0">
       <div className="mx-auto w-full max-w-5xl px-5 py-6 md:px-8 md:py-8">
+        {activeTab === "about" && process.env.REACT_APP_REVIEW_PREVIEW === "true" && <AndroidDownload />}
         {activeTab === "about" && <AboutPage darkMode={darkMode} />}
         {activeTab === "whatsNew" && <WhatsNewPage darkMode={darkMode} onShow={onShowWhatsNew} />}
         {activeTab === "regulations" && <RegulationsPage darkMode={darkMode} />}
@@ -4979,12 +4981,17 @@ export default function App() {
   }));
   const [initialSplashDone, setInitialSplashDone] = useState(false);
   const loadingScreenActive = !dataError && (!initialSplashDone || (dataLoading && !currentSeason));
+  const canAnnounce = isReviewPreview && routeReadyRef.current && !loadingScreenActive && !dataError &&
+    activeContext !== 'admin' && parseBrowserRoute().activeContext !== 'admin' && !isAuthCallbackRoute() &&
+    !memberAccountOpen && !mobileMenuOpen && !galleryOverlay.open && !selectedMatchId;
+  const androidPreview = isReviewPreview && isAndroidBrowser();
+  // Android visitors can still open the news manually from Info.
   const whatsNew = useWhatsNewAnnouncement({
-    enabled: isReviewPreview && routeReadyRef.current && !loadingScreenActive && !dataError &&
-      activeContext !== 'admin' && parseBrowserRoute().activeContext !== 'admin' && !isAuthCallbackRoute() &&
-      !memberAccountOpen && !mobileMenuOpen && !galleryOverlay.open && !selectedMatchId,
-    autoEnabled: !dataLoading && !(activeContext === 'info' && activeSection === 'whatsNew'),
+    enabled: canAnnounce,
+    autoEnabled: !androidPreview && !dataLoading && !(activeContext === 'info' && activeSection === 'whatsNew'),
   });
+  const offerAndroidDownload = androidPreview && canAnnounce && !dataLoading && !whatsNew.open &&
+    activeContext === 'home' && activeSection === 'home' && !selectedTeam && !selectedPlayerId && !selectedSponsorId;
 
   useEffect(() => {
     const livePool = publicSponsors.filter((sponsor) => sponsor?.name && (sponsor.logoUrl || sponsor.logo_url));
@@ -6590,6 +6597,7 @@ export default function App() {
       />
 
       {whatsNew.open && <WhatsNewDialog darkMode={darkMode} onClose={whatsNew.close} />}
+      {offerAndroidDownload && <AndroidInstallPrompt darkMode={darkMode} />}
 
       {/* FOOTER */}
       <Footer
